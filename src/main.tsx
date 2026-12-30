@@ -1,0 +1,20 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import './styles.css';
+import { CheckinPage } from './pages/CheckinPage';
+import { StagePage } from './pages/StagePage';
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/checkin" element={<CheckinPage />} />
+        <Route path="/stage" element={<StagePage />} />
+        <Route path="*" element={<Navigate to="/checkin" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#170e1a"><meta name="description" content="Chào mừng đến với Year End Party Xuân Cầu 2026. Check-in và Lucky Draw.">
+<title>Xuân Cầu | Year End Party 2026</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="gala">
+  <div class="backdrop" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+  <div id="sparkles" aria-hidden="true"></div>
+  <header>
+    <a class="brand" href="/home/" aria-label="Trang chủ Xuân Cầu YEP"><img class="brand-logo" src="/logo.png" alt="Xuân Cầu"></a>
+    <div class="header-right"><span class="year-tag">GALA NIGHT <i></i> 2026</span><button type="button" id="fullscreen" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button></div>
+  </header>
+  <section class="hero">
+    <p class="eyebrow"><span></span> WELCOME TO OUR CELEBRATION</p>
+    <h1>YEAR END<br><em>PARTY</em> <span class="year">2026</span></h1>
+    <div class="subheading">Gắn kết hôm nay.<br><em>Bứt phá ngày mai.</em></div>
+    <p class="welcome">Chào mừng đại gia đình Xuân Cầu đến với đêm tiệc cuối năm. Hãy cùng nâng ly, lưu lại khoảnh khắc và đón chờ những bất ngờ.</p>
+    <div class="cards">
+      <a class="entry check" href="/checkin">
+        <span class="icon"><span class="check-icon">✓</span></span>
+        <span class="card-content"><strong>CHECK IN</strong><span>Điểm danh &amp; bắt đầu đêm tiệc</span><span class="card-link">CHECK IN NGAY <b>↗</b></span></span>
+      </a>
+      <a class="entry lucky" id="lucky" href="/luckydraw/">
+        <span class="icon"><span class="gift-icon"><i></i></span></span>
+        <span class="card-content"><strong>LUCKY DRAW</strong><span>Khám phá món quà may mắn</span><span class="card-link">BỐC THĂM MAY MẮN <b>↗</b></span></span>
+      </a>
+    </div>
+    <div class="agenda"><div><span class="dot"></span><b>16:00 – 18:00</b><small>Đón khách &amp; Check-in</small></div><div><span class="dot"></span><b>18:00 – 21:00</b><small>Gala Dinner &amp; Lucky Draw</small></div></div>
+  </section>
+  <div class="photo-caption"><span></span> A NIGHT TO REMEMBER</div>
+  <footer><span>© XUÂN CẦU · YEP 2026</span><span>CELEBRATE TOGETHER <i>✦</i> SHINE TOGETHER</span></footer>
+</main>
+<dialog id="checkin">
+  <div class="dialog-top"><div><p class="eyebrow">WELCOME TO THE PARTY</p><h2>Check-in YEP</h2><p>Nhập thông tin để ghi nhận sự có mặt.</p></div><button id="closeCheck" class="close" aria-label="Đóng">×</button></div>
+  <form id="checkForm">
+    <label for="fullName">Họ và tên <span>*</span></label><input id="fullName" required maxlength="100" placeholder="Nhập họ và tên" autocomplete="name">
+    <label for="department">Bộ phận <span>*</span></label><input id="department" required maxlength="80" placeholder="Ví dụ: Marketing" autocomplete="organization-title">
+    <button class="gold-button" type="submit">XÁC NHẬN CHECK-IN</button>
+  </form>
+  <div class="local-note">Bản demo lưu thông tin trên trình duyệt này. Chưa đồng bộ danh sách với Lucky Draw.</div>
+  <div class="attendance"><div><b id="count">0</b><span> lượt check-in</span></div><button id="listToggle" type="button" class="text-btn">Danh sách check-in</button></div>
+  <section id="attendanceList" hidden><div id="entries"></div><div class="list-tools"><button id="export" class="text-btn">Tải danh sách CSV</button><button id="clear" class="text-btn danger">Xóa dữ liệu demo</button></div></section>
+</dialog>
+<dialog id="success" class="success"><button id="closeSuccess" class="close" aria-label="Đóng">×</button><div class="success-icon">✓</div><p class="eyebrow">YOU'RE CHECKED IN</p><h2>Chào mừng!</h2><p id="successName"></p><p id="successInfo"></p><button id="done" class="gold-button">TRỞ VỀ TRANG CHỦ</button></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>

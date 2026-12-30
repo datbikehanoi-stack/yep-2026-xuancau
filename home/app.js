@@ -1,0 +1,20 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const KEY='xc-yep-2026-checkin-v1';
+let records=[];
+try{const data=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(data))records=data.filter(r=>r&&typeof r.name==='string'&&typeof r.dept==='string'&&typeof r.time==='string')}catch{}
+const normalize=s=>s.trim().replace(/\s+/g,' ').toLocaleLowerCase('vi-VN');
+const entries=$('entries');
+function notify(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch{return false}}
+function render(){ $('count').textContent=records.length;entries.replaceChildren();if(!records.length){const p=document.createElement('p');p.textContent='Chưa có lượt check-in.';entries.append(p);return}records.slice().reverse().forEach(r=>{const row=document.createElement('div');row.className='record';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=r.name;const dept=document.createElement('small');dept.textContent=r.dept;info.append(name,dept);const when=document.createElement('small');when.textContent=new Date(r.time).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});row.append(info,when);entries.append(row)})}
+if($('openCheck'))$('openCheck').onclick=()=>{render();$('checkin').showModal()};
+$('closeCheck').onclick=()=>$('checkin').close();
+$('checkForm').onsubmit=e=>{e.preventDefault();const name=$('fullName').value.trim().replace(/\s+/g,' '),dept=$('department').value.trim().replace(/\s+/g,' ');if(!name||!dept)return notify('Vui lòng nhập đầy đủ thông tin.');if(records.some(r=>normalize(r.name)===normalize(name)&&normalize(r.dept)===normalize(dept)))return notify('Anh/chị đã check-in trên thiết bị này.');const record={name,dept,time:new Date().toISOString()};records.push(record);if(!persist()){records.pop();return notify('Không thể lưu dữ liệu trên trình duyệt này.')}render();$('checkin').close();$('successName').textContent=name;$('successInfo').textContent=dept+' · '+new Date(record.time).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});$('checkForm').reset();$('success').showModal()};
+$('done').onclick=$('closeSuccess').onclick=()=>$('success').close();
+$('listToggle').onclick=()=>{const s=$('attendanceList');s.hidden=!s.hidden;$('listToggle').textContent=s.hidden?'Danh sách check-in':'Ẩn danh sách';render()};
+$('clear').onclick=()=>{if(!records.length)return notify('Chưa có dữ liệu để xóa.');if(confirm('Xóa toàn bộ dữ liệu check-in trên trình duyệt này?')){const prev=records;records=[];if(!persist()){records=prev;return notify('Không thể xóa dữ liệu.')}render();notify('Đã xóa dữ liệu demo.')}};
+$('export').onclick=()=>{if(!records.length)return notify('Chưa có dữ liệu check-in.');const csv=v=>{let s=String(v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const rows=[['Họ và tên','Bộ phận','Thời gian'],...records.map(r=>[r.name,r.dept,new Date(r.time).toLocaleString('vi-VN')])];const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Check-in-Xuan-Cau-YEP-2026.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('fullscreen').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{notify('Thiết bị này không hỗ trợ chế độ toàn màn hình.')}};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<23;i++){const el=document.createElement('i');el.className='sparkle';const s=2+Math.random()*3;el.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(38+Math.random()*59)+'%;top:'+(15+Math.random()*77)+'%;animation-delay:'+(-Math.random()*9)+'s;animation-duration:'+(5+Math.random()*7)+'s';$('sparkles').append(el)}}
+render();
