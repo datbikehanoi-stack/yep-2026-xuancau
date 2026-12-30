@@ -139,8 +139,6 @@ function mountCountdownPanel(panel){
   if(tagline)tagline.hidden=!countdownIsUnlocked();
 }
 function initSiteNavigation(){
-  const header=document.querySelector('header');if(!header||header.querySelector('[data-yep-site-nav]'))return;
-  const nav=node('nav','yep-site-nav');nav.dataset.yepSiteNav='true';nav.innerHTML='<a href="/checkin">📸 Check-in</a><a class="active" href="/luckydraw/">🎁 Lucky Draw</a>';header.prepend(nav);
 }
 function initCountdown(){
   initSiteNavigation();
