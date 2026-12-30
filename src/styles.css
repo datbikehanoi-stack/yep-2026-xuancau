@@ -62,8 +62,8 @@ button, input { font: inherit; }
 @media (min-width: 640px) { .lucky-five-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 560px; gap: .8rem; } .fortune-card:nth-child(4), .fortune-card:nth-child(5) { grid-column: auto; margin: 0; } }
 .suspense-card:not(.reveal-complete) { animation: suspense-pulse .72s ease-in-out infinite alternate; }
 @keyframes suspense-pulse { from { transform: scale(.98) rotate(-1deg); filter: drop-shadow(0 0 12px rgba(255,103,29,.25)); } to { transform: scale(1.03) rotate(1deg); filter: drop-shadow(0 0 34px rgba(255,103,29,.75)); } }
-.marquee-wrap { isolation: isolate; }
-.marquee-track { display: inline-flex; min-width: max-content; animation: marquee-scroll 28s linear infinite; }
+.marquee-wrap { isolation: isolate; overflow: hidden; width: 100%; position: relative; border-radius: 9999px; mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent); }
+.marquee-track { display: flex; width: max-content; white-space: nowrap; animation: marquee-scroll 52s linear infinite; animation-iteration-count: infinite; }
 .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
 @keyframes marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .lucky-ball { display: inline-grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 9999px; border: 2px solid rgba(255,255,255,.8); background: radial-gradient(circle at 30% 25%, #ffb38a 0 7%, #ff671d 30%, #bd2f08 78%, #6e1806 100%); box-shadow: 0 8px 16px rgba(0,0,0,.25), inset -4px -5px 8px rgba(80,10,0,.35), inset 3px 3px 7px rgba(255,255,255,.45); color: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; font-weight: 900; letter-spacing: .18em; text-indent: .18em; }
