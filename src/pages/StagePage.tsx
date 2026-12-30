@@ -18,6 +18,17 @@ const initials = (name: string) => name.split(/\s+/).map((part) => part[0]).slic
 const pickRandom = <T,>(values: T[]) => { const bytes = new Uint32Array(1); crypto.getRandomValues(bytes); return values[bytes[0] % values.length]; };
 
 export function StagePage() {
+  useEffect(() => {
+    const header = document.querySelector('.stage-page header');
+    if (!header || header.querySelector('[data-stage-home-logo]')) return;
+    const logoLink = document.createElement('a');
+    logoLink.href = '/';
+    logoLink.dataset.stageHomeLogo = 'true';
+    logoLink.setAttribute('aria-label', 'Trang chủ Xuân Cầu YEP');
+    logoLink.className = 'mr-auto flex cursor-pointer items-center';
+    logoLink.innerHTML = '<img src="/logo.png" alt="Xuân Cầu" class="h-10 w-auto object-contain md:h-11">';
+    header.prepend(logoLink);
+  }, []);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [prizes, setPrizes] = useState<Prize[]>(fallbackPrizes);
   const [selectedPrizeId, setSelectedPrizeId] = useState(fallbackPrizes[0].id);
