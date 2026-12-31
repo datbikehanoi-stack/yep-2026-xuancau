@@ -139,23 +139,42 @@ function PrizeRevealVisual({ prize, large = false }) {
   const imageUrl = prize?.image_url || prize?.imageUrl || '';
   const isMessage = isMessagePrize(prize || {});
   if (imageUrl && !imageFailed) {
-    return <img src={imageUrl} alt={prize.name} className={`${large ? 'w-28 h-28 sm:w-32 sm:h-32 mystery-prize-image-large' : 'w-12 h-12 sm:w-14 sm:h-14'} object-contain rounded-lg bg-white/95 p-1 mb-1.5 mystery-prize-image`} loading="lazy" onError={() => setImageFailed(true)} />;
+    return <img src={imageUrl} alt={prize.name} className={`${large ? 'w-28 h-28 sm:w-32 sm:h-32 mystery-prize-image-large' : 'w-16 h-16 sm:w-20 sm:h-20'} object-contain rounded-lg bg-white/95 p-1 mb-1.5 mystery-prize-image`} loading="lazy" onError={() => setImageFailed(true)} />;
   }
   return <span className={`mystery-reveal-fallback-icon ${large ? 'is-large' : ''}`} aria-hidden="true">{isMessage ? '✉' : '🎁'}</span>;
 }
 
-function SnowScene() {
-  return <div className="mystery-snow-scene" aria-hidden="true">
-    <span className="mystery-hill mystery-hill-back" />
-    <span className="mystery-hill mystery-hill-front" />
-    <span className="mystery-tree mystery-tree-one" />
-    <span className="mystery-tree mystery-tree-two" />
-    <span className="mystery-snowman" />
-    <span className="mystery-reindeer">🦌</span>
-    <span className="mystery-santa">🎅</span>
-    {Array.from({ length: 18 }, (_, index) => <span className="mystery-snowflake" key={index} style={{ '--snow-x': `${(index * 19) % 100}%`, '--snow-delay': `${(index % 7) * -0.7}s`, '--snow-size': `${3 + (index % 3)}px` }} />)}
+function GalaScene() {
+  return <div className="mystery-gala-scene" aria-hidden="true">
+    {Array.from({ length: 12 }, (_, index) => <span className="mystery-bokeh" key={`bokeh-${index}`} style={{ '--bokeh-x': `${(index * 29 + 7) % 100}%`, '--bokeh-y': `${(index * 17 + 4) % 72}%`, '--bokeh-size': `${34 + (index % 4) * 18}px`, '--bokeh-delay': `${(index % 6) * -0.8}s` }} />)}
+    {Array.from({ length: 18 }, (_, index) => <span className="mystery-gala-spark" key={`spark-${index}`} style={{ '--spark-x': `${(index * 23 + 11) % 100}%`, '--spark-y': `${(index * 31 + 5) % 90}%`, '--spark-delay': `${(index % 7) * -0.55}s`, '--spark-size': `${3 + (index % 3)}px` }} />)}
   </div>;
 }
+
+function ConfettiBurst() {
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const context = canvas.getContext('2d');
+    if (!context) return undefined;
+    const colors = ['#F3DFB6', '#CFA662', '#FF671D', '#9E1F36', '#FFFDF7'];
+    const pieces = Array.from({ length: 130 }, (_, index) => ({ x: index % 2 ? window.innerWidth - 30 : 30, y: window.innerHeight * 0.28 + Math.random() * 80, vx: (index % 2 ? -1 : 1) * (2 + Math.random() * 5), vy: -8 - Math.random() * 7, gravity: 0.16 + Math.random() * 0.08, size: 5 + Math.random() * 7, rotation: Math.random() * Math.PI, spin: (Math.random() - 0.5) * 0.25, color: colors[index % colors.length] }));
+    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    resize();
+    window.addEventListener('resize', resize);
+    let frameId;
+    const render = () => {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach((piece) => { piece.x += piece.vx; piece.y += piece.vy; piece.vy += piece.gravity; piece.rotation += piece.spin; context.save(); context.translate(piece.x, piece.y); context.rotate(piece.rotation); context.fillStyle = piece.color; context.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * 0.58); context.restore(); });
+      frameId = window.requestAnimationFrame(render);
+    };
+    frameId = window.requestAnimationFrame(render);
+    return () => { window.cancelAnimationFrame(frameId); window.removeEventListener('resize', resize); context.clearRect(0, 0, canvas.width, canvas.height); };
+  }, []);
+  return <canvas ref={canvasRef} className="mystery-confetti" aria-hidden="true" />;
+}
+
 
 export default function MysteryGiftGameCore() {
   const cached = useMemo(() => readCachedPrizes(), []);
@@ -300,7 +319,7 @@ export default function MysteryGiftGameCore() {
   };
 
   return <main className="mystery-page">
-    <SnowScene />
+    <GalaScene />
     <div className="mystery-content">
       <header className="mystery-header">
         <a href="/" className="mystery-logo-link"><img src="/logo.png" alt="Xuân Cầu" /></a>
@@ -325,7 +344,7 @@ export default function MysteryGiftGameCore() {
                 <span className="mystery-gift-inner">
                   {!isOpen ? <span className="mystery-gift-front"><GiftBoxVisual /></span> : <span className="mystery-gift-back mystery-gift-revealed">
                     <PrizeRevealVisual prize={prize} />
-                    <b>{prize.displayName}</b>
+                    <b>{prize.name || prize.displayName}</b>
                     {boxMessage && <small>{boxMessage}</small>}
                     {isSelected && <em className="mystery-received-badge">Bạn đã nhận</em>}
                   </span>}
@@ -337,6 +356,6 @@ export default function MysteryGiftGameCore() {
         </section>
       </section>
     </div>
-    {showPopup && result && <div className="mystery-modal" role="dialog" aria-modal="true" onClick={closePopup}><div className="mystery-modal-card" onClick={(event) => event.stopPropagation()}><button type="button" className="mystery-modal-close" onClick={closePopup} aria-label="Đóng">×</button><p className="mystery-modal-kicker">✦ CHÚC MỪNG ✦</p><div className="mystery-modal-gift"><PrizeRevealVisual prize={result} large /></div><h2>{result.displayName}</h2>{result.message && <p className="mystery-full-message">{result.message}</p>}<p className="mystery-modal-subtitle">Bạn đã mở được một món quà thật đặc biệt!</p><button type="button" onClick={closePopup} className="mystery-show-all">Xem tất cả hộp quà ({countdown}s)</button><button type="button" onClick={replay} className="mystery-replay-button mystery-modal-replay">Chơi lại</button></div></div>}
+    {showPopup && result && <><ConfettiBurst /><div className="mystery-modal" role="dialog" aria-modal="true" onClick={closePopup}><div className="mystery-modal-card" onClick={(event) => event.stopPropagation()}><button type="button" className="mystery-modal-close" onClick={closePopup} aria-label="Đóng">×</button><p className="mystery-modal-kicker">✦ CHÚC MỪNG ✦</p><div className="mystery-modal-gift"><PrizeRevealVisual prize={result} large /></div><h2>{result.name || result.displayName}</h2>{result.message && <p className="mystery-full-message">{result.message}</p>}<p className="mystery-modal-subtitle">Bạn đã mở được một món quà thật đặc biệt!</p><button type="button" onClick={closePopup} className="mystery-show-all">Xem tất cả hộp quà ({countdown}s)</button><button type="button" onClick={replay} className="mystery-replay-button mystery-modal-replay">Chơi lại</button></div></div></>}
   </main>;
 }

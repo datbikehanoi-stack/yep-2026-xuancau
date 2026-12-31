@@ -177,7 +177,7 @@ main header > span { display:none; }
 }
 
 /* Mystery Gift mini game */
-.mystery-page { position: relative; min-height: 100svh; overflow: hidden; color: #fffdf7; background: #5d1625; background: radial-gradient(circle at 70% 8%, rgba(255,197,119,.18), transparent 28%), linear-gradient(160deg, #8b2639 0%, #5d1625 45%, #310d1a 100%); }
+.mystery-page { position: relative; min-height: 100svh; overflow: hidden; color: #fffdf7; background: radial-gradient(circle at 74% 12%, rgba(243,223,182,.15), transparent 24%), radial-gradient(circle at 20% 76%, rgba(255,103,29,.11), transparent 28%), linear-gradient(145deg, #2b0a18 0%, #1a0812 48%, #0d060b 100%); }
 .mystery-content { position: relative; z-index: 2; width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 42px; }
 .mystery-header { display: flex; align-items: center; justify-content: space-between; }
 .mystery-logo-link img { display: block; width: auto; height: 44px; object-fit: contain; }
@@ -210,7 +210,7 @@ main header > span { display:none; }
 .mystery-replay-button:hover { background: #ff671d; color: white; }
 .mystery-load-note { margin: 12px 0 0; color: #a22c3c; font-size: 11px; }
 .mystery-gift-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
-.mystery-gift-card { height: clamp(205px, 22vw, 280px); min-width: 0; border: 0; border-radius: 16px; background: transparent; perspective: 950px; cursor: pointer; }
+.mystery-gift-card { height: clamp(136px, 16vw, 158px); min-width: 0; border: 0; border-radius: 16px; background: transparent; perspective: 950px; cursor: pointer; }
 .mystery-gift-card:disabled { cursor: default; }
 .mystery-gift-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
 .mystery-gift-card:not(:disabled):not(.is-selected):not(.is-revealed) .mystery-gift-inner { animation: mystery-gift-sway 6s ease-in-out infinite; transform-origin: 50% 72%; }
@@ -221,19 +221,20 @@ main header > span { display:none; }
 .mystery-gift-card.is-revealed .mystery-gift-inner { transform: none !important; animation: none !important; }
 .mystery-gift-card.is-revealed .mystery-gift-front { display: none; }
 .mystery-gift-front, .mystery-gift-back { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(162,44,60,.16); border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(0); }
-.mystery-gift-front { background: linear-gradient(145deg, #fffdf8, #f4e7dc); box-shadow: 0 8px 20px rgba(84,25,36,.13); }
+.mystery-gift-front { padding: 8px; background: linear-gradient(145deg, #fffdf8, #f4e7dc); box-shadow: 0 8px 20px rgba(84,25,36,.13); }
 .mystery-gift-back { flex-direction: column; gap: 8px; transform: rotateY(180deg) translateZ(0); background: linear-gradient(145deg, #9d2f42, #541321); padding: 12px; color: #fffdf7; text-align: center; }
 .mystery-gift-card.is-revealed .mystery-gift-back { display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 1; visibility: visible; transform: none !important; backface-visibility: visible; -webkit-backface-visibility: visible; border: 2px solid rgba(255,103,29,.7); background: linear-gradient(145deg, #9d2f42, #541321); }
 .mystery-revealed-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: rgba(255,212,134,.18); color: #ffd486; font-size: 21px; }
 .mystery-gift-back b { color: #ffd486; font-size: 15px; line-height: 1.1; }
 .mystery-gift-back small { display: -webkit-box; overflow: hidden; color: rgba(255,253,247,.9); font-size: 11px; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .mystery-received-badge { position: absolute; top: 9px; right: 9px; border: 1px solid #ffd486; border-radius: 999px; background: #c51e3b; padding: 4px 7px; color: #fff; font-size: 9px; font-style: normal; font-weight: 900; }
-.mystery-prize-image { display: block; width: 56px; height: 56px; flex: 0 0 auto; object-fit: contain; border-radius: 8px; background: rgba(255,255,255,.95); padding: 4px; margin-bottom: 6px; }
-.mystery-prize-image-large { width: 112px; height: 112px; }
-@media (min-width: 640px) { .mystery-prize-image { width: 56px; height: 56px; } .mystery-prize-image-large { width: 128px; height: 128px; } }
+.mystery-prize-image { display: block; width: 80px; height: 80px; flex: 0 0 auto; object-fit: contain; border: 1px solid rgba(255,255,255,.72); border-radius: 12px; background: rgba(255,255,255,.98); padding: 6px; margin-bottom: 6px; box-shadow: 0 8px 18px rgba(28,3,10,.28); }
+.mystery-prize-image-large { width: 180px; height: 180px; padding: 10px; }
+@media (max-width: 639px) { .mystery-prize-image { width: 80px; height: 80px; padding: 6px; } .mystery-prize-image-large { width: 150px; height: 150px; } }
+@media (min-width: 640px) { .mystery-prize-image { width: 96px; height: 96px; } .mystery-prize-image-large { width: 210px; height: 210px; } }
 .mystery-reveal-fallback-icon { display: grid; width: 42px; height: 42px; place-items: center; margin-bottom: 4px; border-radius: 50%; background: rgba(255,212,134,.18); color: #ffd486; font-size: 26px; }
 .mystery-reveal-fallback-icon.is-large { width: 78px; height: 78px; font-size: 48px; }
-.mystery-gift-image { width: min(128px, 74%); height: min(128px, 74%); object-fit: contain; filter: drop-shadow(0 12px 9px rgba(83,27,38,.2)); }
+.mystery-gift-image { width: min(112px, 88%); height: min(112px, 88%); object-fit: contain; filter: drop-shadow(0 12px 9px rgba(83,27,38,.2)); transform: scale(1.05); }
 .mystery-gift-fallback { position: relative; display: block; width: 102px; height: 88px; border-radius: 8px; background: linear-gradient(145deg, #fff, #ded5d0); box-shadow: 0 12px 14px rgba(60,20,25,.18); }
 .mystery-gift-fallback::before, .mystery-gift-fallback::after { content: ''; position: absolute; z-index: 3; top: -32px; width: 36px; height: 24px; border: 8px solid #c91d3a; border-radius: 80% 20% 70% 25%; background: linear-gradient(135deg, #f23a54, #9d1028); box-shadow: inset 2px 2px 3px rgba(255,255,255,.35), 0 3px 4px rgba(74,8,22,.18); }
 .mystery-gift-fallback::before { left: 15px; transform: rotate(26deg); }
@@ -271,6 +272,12 @@ main header > span { display:none; }
 @keyframes mystery-fly { from { transform: translateX(-30vw); } to { transform: translateX(45vw); } }
 .mystery-snowflake { position: absolute; left: var(--snow-x); top: -10px; width: var(--snow-size); height: var(--snow-size); border-radius: 50%; background: #fff; opacity: .7; animation: mystery-snowfall 9s linear var(--snow-delay) infinite; }
 @keyframes mystery-snowfall { to { transform: translate3d(18px, 110vh, 0); opacity: .08; } }
+.mystery-gala-scene { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.mystery-bokeh { position: absolute; left: var(--bokeh-x); top: var(--bokeh-y); width: var(--bokeh-size); height: var(--bokeh-size); border-radius: 50%; background: radial-gradient(circle, rgba(243,223,182,.34), rgba(255,103,29,.12) 38%, transparent 72%); filter: blur(4px); opacity: .5; animation: gala-bokeh 8s ease-in-out var(--bokeh-delay) infinite alternate; }
+.mystery-gala-spark { position: absolute; left: var(--spark-x); top: var(--spark-y); width: var(--spark-size); height: var(--spark-size); border-radius: 50%; background: #f3dfb6; box-shadow: 0 0 14px 3px rgba(243,223,182,.75); opacity: .2; animation: gala-sparkle 3.8s ease-in-out var(--spark-delay) infinite; }
+.mystery-confetti { position: fixed; inset: 0; z-index: 100; width: 100vw; height: 100vh; pointer-events: none; }
+@keyframes gala-bokeh { from { transform: translate3d(-8px, 5px, 0) scale(.86); opacity: .22; } to { transform: translate3d(10px, -8px, 0) scale(1.12); opacity: .62; } }
+@keyframes gala-sparkle { 0%, 100% { transform: scale(.45); opacity: .12; } 50% { transform: scale(1.25); opacity: .85; } }
 @media (max-width: 767px) {
   .mystery-content { width: min(100% - 24px, 560px); padding-top: 14px; }
   .mystery-header { gap: 12px; }
@@ -289,8 +296,9 @@ main header > span { display:none; }
   .mystery-game-heading h2 { font-size: 27px; }
   .mystery-replay-button { padding: 8px 10px; font-size: 11px; }
   .mystery-gift-grid { gap: 8px; margin-top: 16px; }
-  .mystery-gift-card { height: 160px; }
-  .mystery-gift-image { width: min(100px, 78%); height: min(100px, 78%); }
+  .mystery-gift-card { height: 136px; }
+  .mystery-gift-front { padding: 8px; }
+  .mystery-gift-image { width: min(96px, 88%); height: min(96px, 88%); }
   .mystery-gift-fallback { transform: scale(.92); }
   .mystery-gift-back { padding: 7px; }
   .mystery-gift-back b { font-size: 11px; }
