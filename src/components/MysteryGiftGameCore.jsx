@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
-const CACHE_KEY = 'yep_2026_minigame_prizes_v1';
+const CACHE_KEY = 'yep_minigame_prizes_v3';
 const OPENING_MS = 2000;
 const REVEAL_GAP_MS = 950;
 const HINT_BEFORE_REVEAL_MS = 350;
@@ -31,12 +31,12 @@ const fallbackMessages = [
 ];
 
 const fallbackPrizes = [
-  { id: 'fallback-1', name: 'Thông điệp may mắn', displayName: 'Thông điệp may mắn', winRate: 32, messages: fallbackMessages },
-  { id: 'fallback-2', name: 'Voucher dịch vụ', displayName: 'Voucher dịch vụ Xuân Cầu', winRate: 22, messages: [] },
-  { id: 'fallback-3', name: 'Quà tặng gia dụng', displayName: 'Quà tặng gia dụng', winRate: 16, messages: [] },
-  { id: 'fallback-4', name: 'Thông điệp bứt phá', displayName: 'Thông điệp bứt phá', winRate: 14, messages: fallbackMessages },
-  { id: 'fallback-5', name: 'Lộc xuân', displayName: 'Lộc xuân đặc biệt', winRate: 10, messages: [] },
-  { id: 'fallback-6', name: 'Thông điệp hạnh phúc', displayName: 'Thông điệp hạnh phúc', winRate: 6, messages: fallbackMessages },
+  { id: 'fallback-1', name: 'Thông điệp', displayName: 'Thông điệp', description: '', imageUrl: '', winRate: 16.67, messages: fallbackMessages },
+  { id: 'fallback-2', name: 'Khăn giấy C&S', displayName: 'Khăn giấy C&S', description: '', imageUrl: '', winRate: 16.67, messages: [] },
+  { id: 'fallback-3', name: 'Thông điệp', displayName: 'Thông điệp', description: '', imageUrl: '', winRate: 16.67, messages: fallbackMessages },
+  { id: 'fallback-4', name: 'Quantum S1', displayName: 'Quantum S1', description: '', imageUrl: '', winRate: 16.67, messages: [] },
+  { id: 'fallback-5', name: 'iPhone 18 Pro', displayName: 'iPhone 18 Pro', description: '', imageUrl: '', winRate: 16.66, messages: [] },
+  { id: 'fallback-6', name: 'iPhone Duo', displayName: 'iPhone Duo', description: '', imageUrl: '', winRate: 16.66, messages: [] },
 ];
 
 function parseMessages(value) {
@@ -54,6 +54,9 @@ function mapPrize(row, index) {
     id: row.id ?? `prize-${index}`,
     name: row.name ?? row.prize_name ?? row.title ?? `Phần quà ${index + 1}`,
     displayName: row.display_name ?? row.displayName ?? row.name ?? row.prize_name ?? 'Phần quà bí ẩn',
+    description: row.description ?? '',
+    imageUrl: row.image_url ?? row.imageUrl ?? '',
+    isEnabled: row.is_enabled === true,
     winRate: Math.max(0, Number(row.win_rate ?? row.winRate ?? 0) || 0),
     ctaLabel: row.cta_label ?? row.ctaLabel ?? '',
     ctaUrl: row.cta_url ?? row.ctaUrl ?? '',
@@ -61,8 +64,15 @@ function mapPrize(row, index) {
   };
 }
 
+function isMessagePrize(prize) {
+  const normalized = String(prize.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return normalized.includes('thong diep');
+}
+
 function readCachedPrizes() {
   try {
+    window.localStorage.removeItem('yep_2026_minigame_prizes_v1');
+    window.localStorage.removeItem('yep_minigame_prizes_cache_v2');
     const cached = JSON.parse(window.localStorage.getItem(CACHE_KEY) || 'null');
     return Array.isArray(cached) && cached.length ? cached : null;
   } catch {
@@ -81,6 +91,38 @@ function pickWeighted(prizes) {
     if (cursor <= 0) return prize;
   }
   return prizes[prizes.length - 1];
+}
+
+function shuffle(values) {
+  const result = [...values];
+  const random = new Uint32Array(1);
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    crypto.getRandomValues(random);
+    const swapIndex = random[0] % (index + 1);
+    [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+  }
+  return result;
+}
+
+function withBoxMessage(prize) {
+  const isMessage = isMessagePrize(prize);
+  const messages = isMessage ? (prize.messages.length ? prize.messages : fallbackMessages) : [];
+  return { ...prize, message: messages.length ? messages[Math.floor(Math.random() * messages.length)] : prize.description };
+}
+
+function completeSixPrizes(values) {
+  const result = [...values];
+  const counts = result.reduce((map, prize) => map.set(prize.displayName, (map.get(prize.displayName) || 0) + 1), new Map());
+  for (const fallback of fallbackPrizes) {
+    if (result.length >= 6) break;
+    const currentCount = counts.get(fallback.displayName) || 0;
+    const fallbackCount = fallbackPrizes.filter((prize) => prize.displayName === fallback.displayName).length;
+    if (currentCount < fallbackCount) {
+      result.push(fallback);
+      counts.set(fallback.displayName, currentCount + 1);
+    }
+  }
+  return result.slice(0, 6);
 }
 
 function GiftBoxVisual() {
@@ -109,22 +151,16 @@ export default function MysteryGiftGameCore() {
   const [prizes, setPrizes] = useState(cached || fallbackPrizes);
   const [loading, setLoading] = useState(!cached);
   const [loadError, setLoadError] = useState('');
+  const [boxes, setBoxes] = useState(() => completeSixPrizes(cached || fallbackPrizes).map(withBoxMessage));
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [phase, setPhase] = useState('idle');
   const [revealed, setRevealed] = useState(() => new Set());
   const [hinted, setHinted] = useState(() => new Set());
   const [result, setResult] = useState(null);
   const [showPopup, setShowPopup] = useState(false);
+  const [countdown, setCountdown] = useState(10);
   const timersRef = useRef(new Set());
-  const displayPrizes = useMemo(() => {
-    const unique = [...prizes];
-    for (const fallback of fallbackPrizes) {
-      if (unique.length >= 6) break;
-      if (!unique.some((prize) => prize.id === fallback.id)) unique.push(fallback);
-    }
-    return unique.slice(0, 6);
-  }, [prizes]);
-
+  const popupIntervalRef = useRef(null);
   const later = useCallback((callback, delay) => {
     const timer = window.setTimeout(() => {
       timersRef.current.delete(timer);
@@ -137,6 +173,10 @@ export default function MysteryGiftGameCore() {
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((timer) => window.clearTimeout(timer));
     timersRef.current.clear();
+    if (popupIntervalRef.current !== null) {
+      window.clearInterval(popupIntervalRef.current);
+      popupIntervalRef.current = null;
+    }
   }, []);
 
   const fetchPrizes = useCallback(async () => {
@@ -145,11 +185,12 @@ export default function MysteryGiftGameCore() {
       return;
     }
     try {
-      const { data, error } = await supabase.from('yep_minigame_prizes').select('*');
+      const { data, error } = await supabase.from('yep_minigame_prizes').select('id, name, description, image_url, is_enabled, win_rate, cta_label, cta_url, messages').order('id', { ascending: true });
       if (error) throw error;
-      const fresh = (data || []).filter((row) => row.is_enabled === true).map(mapPrize);
+      const fresh = completeSixPrizes((data || []).map(mapPrize));
       if (fresh.length) {
         setPrizes(fresh);
+        setBoxes(fresh.map(withBoxMessage));
         window.localStorage.setItem(CACHE_KEY, JSON.stringify(fresh));
       }
       setLoadError('');
@@ -166,9 +207,13 @@ export default function MysteryGiftGameCore() {
   }, [clearTimers, fetchPrizes]);
 
   const closePopup = useCallback(() => {
+    if (popupIntervalRef.current !== null) {
+      window.clearInterval(popupIntervalRef.current);
+      popupIntervalRef.current = null;
+    }
     setShowPopup(false);
     if (phase !== 'revealed') return;
-    const remaining = displayPrizes.map((_, index) => index).filter((index) => index !== selectedIndex && !revealed.has(index));
+    const remaining = boxes.map((_, index) => index).filter((index) => index !== selectedIndex && !revealed.has(index));
     remaining.forEach((index, order) => {
       const startAt = order * REVEAL_GAP_MS;
       later(() => setHinted((current) => new Set(current).add(index)), startAt);
@@ -177,13 +222,29 @@ export default function MysteryGiftGameCore() {
         setHinted((current) => { const next = new Set(current); next.delete(index); return next; });
       }, startAt + HINT_BEFORE_REVEAL_MS);
     });
-  }, [displayPrizes, later, phase, revealed, selectedIndex]);
+  }, [boxes, later, phase, revealed, selectedIndex]);
 
   useEffect(() => {
     if (!showPopup) return undefined;
+    setCountdown(10);
+    popupIntervalRef.current = window.setInterval(() => {
+      setCountdown((current) => {
+        if (current <= 1) {
+          closePopup();
+          return 0;
+        }
+        return current - 1;
+      });
+    }, 1000);
     const onKeyDown = (event) => { if (event.key === 'Escape') closePopup(); };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (popupIntervalRef.current !== null) {
+        window.clearInterval(popupIntervalRef.current);
+        popupIntervalRef.current = null;
+      }
+    };
   }, [closePopup, showPopup]);
 
   const openBox = (index) => {
@@ -192,10 +253,22 @@ export default function MysteryGiftGameCore() {
     setSelectedIndex(index);
     setPhase('opening');
     setResult(null);
+    const eligiblePrizes = prizes.filter((candidate) => candidate.isEnabled === true && candidate.winRate > 0);
+    if (!eligiblePrizes.length) {
+      setPhase('idle');
+      setLoadError('Chưa có phần quà nào được bật để bốc.');
+      return;
+    }
     later(() => {
-      const prize = pickWeighted(prizes);
-      const messages = prize.name.toLowerCase().includes('thông điệp') ? (prize.messages.length ? prize.messages : fallbackMessages) : prize.messages;
+      const prize = pickWeighted(eligiblePrizes);
+      const messages = isMessagePrize(prize) ? (prize.messages.length ? prize.messages : fallbackMessages) : prize.messages;
       const message = messages.length ? messages[Math.floor(Math.random() * messages.length)] : '';
+      const remainingPrizes = shuffle(prizes.filter((candidate) => candidate.id !== prize.id)).slice(0, 5);
+      const nextBoxes = [];
+      for (let boxIndex = 0; boxIndex < 6; boxIndex += 1) {
+        nextBoxes[boxIndex] = boxIndex === index ? { ...prize, message } : withBoxMessage(remainingPrizes.shift() || prize);
+      }
+      setBoxes(nextBoxes);
       setResult({ ...prize, message });
       setRevealed((current) => new Set(current).add(index));
       setPhase('revealed');
@@ -211,6 +284,8 @@ export default function MysteryGiftGameCore() {
     setHinted(new Set());
     setResult(null);
     setShowPopup(false);
+    setCountdown(10);
+    setBoxes(prizes.map(withBoxMessage));
   };
 
   return <main className="mystery-page">
@@ -230,13 +305,15 @@ export default function MysteryGiftGameCore() {
           <div className="mystery-game-heading"><div><p className="mystery-card-label">MỞ HỘP QUÀ BÍ ẨN</p><h2>Chọn một hộp quà may mắn</h2></div><button type="button" onClick={replay} className="mystery-replay-button">↻ Chơi lại</button></div>
           {loadError && <p className="mystery-load-note">Đang dùng dữ liệu dự phòng: {loadError}</p>}
           <div className={`mystery-gift-grid ${phase !== 'idle' ? 'is-busy' : ''}`}>
-            {displayPrizes.map((prize, index) => {
+            {boxes.map((prize, index) => {
               const isOpen = revealed.has(index);
               const isSelected = selectedIndex === index;
-              return <button key={prize.id} type="button" disabled={phase !== 'idle' || isOpen} onClick={() => openBox(index)} className={`mystery-gift-card sway-pair-${Math.floor(index / 2)} ${isOpen ? 'is-revealed' : ''} ${isSelected ? 'is-selected' : ''} ${hinted.has(index) ? 'is-hinted' : ''}`} aria-label="Mở hộp quà bí ẩn">
+              const isMessage = isMessagePrize(prize);
+              const boxMessage = prize.message || prize.description;
+              return <button key={`${prize.id}-${index}`} type="button" disabled={phase !== 'idle' || isOpen} onClick={() => openBox(index)} className={`mystery-gift-card sway-pair-${Math.floor(index / 2)} ${isOpen ? 'is-revealed' : ''} ${isSelected ? 'is-selected' : ''} ${hinted.has(index) ? 'is-hinted' : ''}`} aria-label="Mở hộp quà bí ẩn">
                 <span className="mystery-gift-inner">
                   <span className="mystery-gift-front"><GiftBoxVisual /></span>
-                  <span className="mystery-gift-back"><b>{prize.displayName}</b>{prize.message && <small>{prize.message}</small>}</span>
+                  <span className="mystery-gift-back"><span className="mystery-revealed-icon">{isMessage ? '✉' : '🎁'}</span><b>{prize.displayName}</b>{boxMessage && <small>{boxMessage}</small>}{isSelected && <em className="mystery-received-badge">Bạn đã nhận</em>}</span>
                 </span>
               </button>;
             })}
@@ -245,6 +322,6 @@ export default function MysteryGiftGameCore() {
         </section>
       </section>
     </div>
-    {showPopup && result && <div className="mystery-modal" role="dialog" aria-modal="true" onClick={closePopup}><div className="mystery-modal-card" onClick={(event) => event.stopPropagation()}><button type="button" className="mystery-modal-close" onClick={closePopup} aria-label="Đóng">×</button><p className="mystery-modal-kicker">✦ CHÚC MỪNG ✦</p><div className="mystery-modal-gift"><GiftBoxVisual /></div><h2>{result.displayName}</h2>{result.message && <p className="mystery-full-message">{result.message}</p>}<p className="mystery-modal-subtitle">Bạn đã mở được một món quà thật đặc biệt!</p>{result.ctaLabel && result.ctaUrl && <a className="mystery-cta" href={result.ctaUrl} target="_blank" rel="noreferrer">{result.ctaLabel}</a>}<button type="button" onClick={closePopup} className="mystery-show-all">Xem tất cả hộp quà</button></div></div>}
+    {showPopup && result && <div className="mystery-modal" role="dialog" aria-modal="true" onClick={closePopup}><div className="mystery-modal-card" onClick={(event) => event.stopPropagation()}><button type="button" className="mystery-modal-close" onClick={closePopup} aria-label="Đóng">×</button><p className="mystery-modal-kicker">✦ CHÚC MỪNG ✦</p><div className="mystery-modal-gift"><GiftBoxVisual /></div><h2>{result.displayName}</h2>{result.message && <p className="mystery-full-message">{result.message}</p>}<p className="mystery-modal-subtitle">Bạn đã mở được một món quà thật đặc biệt!</p><button type="button" onClick={closePopup} className="mystery-show-all">Xem tất cả hộp quà ({countdown}s)</button><button type="button" onClick={replay} className="mystery-replay-button mystery-modal-replay">Chơi lại</button></div></div>}
   </main>;
 }
