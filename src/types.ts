@@ -12,4 +12,6 @@ export type Participant = {
   gift_received_at?: string | null;
   has_won?: boolean;
   won_prize?: string | null;
+  is_guest?: boolean;
+  eligible_for_prize?: boolean;
 };

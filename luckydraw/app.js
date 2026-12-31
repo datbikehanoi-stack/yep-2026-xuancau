@@ -45,13 +45,13 @@ function normalizeWinnerAvatar(){
 }
 const fallbackTiers=[{id:'ba',name:'Giải Ba',amount:500000,count:3},{id:'nhi',name:'Giải Nhì',amount:1000000,count:2},{id:'nhat',name:'Giải Nhất',amount:2000000,count:1}];
 let tiers=fallbackTiers;
-const fmt=n=>n.toLocaleString('vi-VN')+'đ', pad=n=>String(n).padStart(3,'0'), demo=()=>Array.from({length:60},(_,i)=>({id:pad(i+1),name:'CBNV '+String(i+1).padStart(2,'0'),dept:'Thành viên',seed:i}));
+const fmt=n=>n.toLocaleString('vi-VN')+'đ', pad=n=>String(n).padStart(3,'0'), demo=()=>Array.from({length:60},(_,i)=>({id:pad(i+1),name:'CBNV '+String(i+1).padStart(2,'0'),dept:'Thành viên',seed:i,is_checked_in:true,eligible_for_prize:true}));
 let state={members:demo(),wins:[],isDemo:true};try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.members)&&x.members.length&&Array.isArray(x.wins))state=x}catch{}let running=false,isLoading=false,confirmAction=null,cache=new Map(),realtimeChannel=null,lastWinner=null,rerollExcluded=new Set();
 const saveState=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{toast('Không lưu được trên trình duyệt. Hãy xuất kết quả.');return false}};
 const totalPrizeSlots=()=>tiers.reduce((sum,t)=>sum+Number(t.count||0),0);
 state.wins=state.wins.map(w=>({...w,tier:tiers.some(t=>t.id===w.tier)?w.tier:tiers[0]?.id}));
 const actualTier=()=>tiers.find(t=>state.wins.filter(w=>w.tier===t.id).length<t.count);
-const remaining=()=>state.members.filter(p=>!p.has_won&&!state.wins.some(w=>w.id===p.id));
+const remaining=()=>state.members.filter(p=>!p.has_won&&!state.wins.some(w=>w.id===p.id)&&p.is_checked_in===true&&p.eligible_for_prize!==false&&p.is_guest!==true);
 const tierFromPrize=(name)=>tiers.find(t=>t.name===name)||tiers.find(t=>String(name||'').toLowerCase().includes(t.name.toLowerCase()))||tiers[0];
 const mapParticipant=(row,index)=>{const lucky=row.lucky_number==null?'':String(row.lucky_number).padStart(2,'0');return {id:String(row.id??pad(index+1)),name:row.full_name||row.name||'Chưa có tên',dept:row.department||row.dept||'Thành viên',seed:index,avatar_url:row.avatar_url||'',number:lucky,code:lucky,supabase_id:row.id,is_checked_in:row.is_checked_in===true,has_won:row.has_won===true,won_prize:row.won_prize||'',checked_in_at:row.checked_in_at||''}};
 const mapPrize=(row,index)=>({id:String(row.id??row.slug??row.display_order??index),name:row.name||row.prize_name||row.title||'Giải YEP 2026',amount:Number(row.amount??row.prize_amount??row.value??0),count:Number(row.count??row.quantity??row.winners_count??1),display_order:Number(row.display_order??index)});
@@ -67,7 +67,7 @@ async function loadSupabaseData(silent=false){
     if(prizeError)throw prizeError;
     if(running)return false;
     if(Array.isArray(prizeRows)&&prizeRows.length)tiers=prizeRows.map((row,index)=>({...mapPrize(row,index),display_name:row.display_name||row.item_name||row.product_name||row.name||'Phần thưởng YEP 2026',url_img:row.url_img||row.image_url||row.image||'',url_music:row.url_music||row.music_url||row.audio_url||''})).sort((a,b)=>b.display_order-a.display_order);
-    const members=(participantRows||[]).map(mapParticipant);
+    const members=(participantRows||[]).filter(row=>row.lucky_number!=null).map((row,index)=>({...mapParticipant(row,index),is_guest:row.is_guest===true,eligible_for_prize:row.eligible_for_prize!==false}));
     state.members=members;
     state.wins=members.filter(p=>p.has_won).map(p=>({id:p.id,tier:(tierFromPrize(p.won_prize)||tiers[0]).id,time:p.checked_in_at||new Date().toISOString(),won_prize:p.won_prize}));
     state.isDemo=false;saveState();buildCards();render();
