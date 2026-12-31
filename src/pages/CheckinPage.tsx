@@ -15,6 +15,7 @@ const cardArts: CardArt[] = [
 const wishes = ['Bứt phá mọi giới hạn, rực rỡ mọi hành trình!', 'May mắn đồng hành, thành công thăng hoa!', 'Năm mới tăng tốc, về đích thật ngoạn mục!', 'Chúc bạn vạn sự như ý, triệu điều bất ngờ!', 'Mở lộc đầu năm, mở ra thật nhiều cơ hội!', 'Năng lượng căng đầy, niềm vui đong đầy!', 'Một năm mới thật chill, thật vui và thật thắng!', 'Tỏa sáng theo cách riêng của bạn!', 'Chọn đúng vận may, chạm ngay thành công!', '2027: Cùng nhau bứt phá, cùng nhau rực rỡ!'];
 const checkedInKey = 'yep_2026_checked_in_id';
 const RESET_PIN = import.meta.env.VITE_RESET_PIN || 'XUANCAU2026';
+const GOOGLE_SCRIPT_URL = import.meta.env.VITE_SHEET_WEBHOOK_URL || '';
 const formatLucky = (value: number | null) => value == null ? '--' : value.toString().padStart(2, '0');
 const randomFrom = <T,>(values: T[]) => { const bytes = new Uint32Array(1); crypto.getRandomValues(bytes); return values[bytes[0] % values.length]; };
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -193,6 +194,18 @@ function AdminReset() {
         const { error: prizeError } = await supabase.from('yep_prizes').update(patch);
         if (prizeError) console.warn('Bỏ qua cột giải thưởng không tồn tại:', prizeError.message);
       }
+      if (GOOGLE_SCRIPT_URL) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'reset' }),
+          });
+        } catch (err) {
+          console.warn('Không thể gọi reset Google Sheet:', err);
+        }
+      }
       clearBrowserState(); setSuccess(true);
       window.setTimeout(() => window.location.reload(), 1500);
     } catch (resetError) {
@@ -230,7 +243,7 @@ function SearchForm({ query, setQuery, showResults, setShowResults, results, sel
   };
 
   if (guestMode) return <GuestForm initialFullName={guestPrefill.fullName} initialPhone={guestPrefill.phone} onBack={() => setGuestMode(false)} onCreated={selectParticipant} />;
-  return <><div className="mb-7"><p className="text-xl font-black">Xác nhận tham dự</p><p className="mt-1 text-sm text-black/45">Nhập số điện thoại hoặc chọn tên của bạn</p></div><div className="relative"><label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-black/45">Số điện thoại / Họ và tên</label><div className={`flex items-center gap-3 rounded-2xl border bg-[#fafafa] px-4 py-4 transition ${showResults ? 'border-electric ring-4 ring-electric/10' : 'border-black/10'}`}><Search size={18} className="text-black/35" /><input autoComplete="off" value={query} onFocus={() => setShowResults(true)} onChange={(event) => { setQuery(event.target.value); setShowResults(true); setLocalError(''); }} onKeyDown={(event) => event.key === 'Enter' && handleEnjoy()} placeholder="VD: 0901 234 567" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-black/25" /><ChevronDown size={17} className="text-black/30" /></div>{showResults && query && <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-2xl border border-black/10 bg-white p-1 shadow-2xl">{results.length ? results.map((item) => <button key={item.id} onMouseDown={() => selectParticipant(item)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-electric/5"><Avatar participant={item} className="h-9 w-9 rounded-full" /><span className="min-w-0"><span className="block truncate text-sm font-bold">{item.full_name}</span><span className="text-xs text-black/40">{item.phone} · {item.department || 'Xuân Cầu'}{item.is_guest ? ' · Khách mời' : ''}</span></span></button>) : <p className="px-3 py-4 text-xs text-black/45">Không tìm thấy CBNV phù hợp — bấm “Enjoy The Show” để check-in với tư cách Khách mời.</p>}</div>}</div><button type="button" disabled={loading} onClick={handleEnjoy} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-electric px-5 py-4 text-sm font-black text-white transition hover:bg-[#e95813] disabled:cursor-not-allowed disabled:opacity-40">Enjoy The Show</button>{localError && <p className="mt-3 rounded-xl bg-orange-50 px-3 py-3 text-center text-xs font-bold text-electric">{localError}</p>}</>;
+  return <><div className="mb-7"><p className="text-xl font-black">Xác nhận tham dự</p><p className="mt-1 text-sm text-black/45">Nhập số điện thoại hoặc chọn tên của bạn</p></div><div><label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-black/45">Số điện thoại / Họ và tên</label><div className={`flex items-center gap-3 rounded-2xl border bg-[#fafafa] px-4 py-4 transition ${showResults ? 'border-electric ring-4 ring-electric/10' : 'border-black/10'}`}><Search size={18} className="text-black/35" /><input autoComplete="off" value={query} onFocus={() => setShowResults(true)} onChange={(event) => { setQuery(event.target.value); setShowResults(true); setLocalError(''); }} onKeyDown={(event) => event.key === 'Enter' && handleEnjoy()} placeholder="VD: 0901 234 567" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-black/25" /><ChevronDown size={17} className="text-black/30" /></div>{showResults && query && results.length > 0 && <div className="relative z-50 mt-2 w-full overflow-hidden rounded-2xl border border-black/10 bg-white p-1 shadow-2xl">{results.map((item) => <button key={item.id} onMouseDown={() => selectParticipant(item)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-electric/5"><Avatar participant={item} className="h-9 w-9 rounded-full" /><span className="min-w-0"><span className="block truncate text-sm font-bold">{item.full_name}</span><span className="text-xs text-black/40">{item.phone} · {item.department || 'Xuân Cầu'}{item.is_guest ? ' · Khách mời' : ''}</span></span></button>)}</div>}{showResults && query && results.length === 0 && <p className="mt-2 text-xs leading-relaxed text-slate-500">Không tìm thấy thông tin CBNV phù hợp. Vui lòng thử tìm lại theo Họ tên, hoặc bấm 'Enjoy The Show' để tham gia với tư cách Khách mời.</p>}</div><button type="button" disabled={loading} onClick={handleEnjoy} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-electric px-5 py-4 text-sm font-black text-white transition hover:bg-[#e95813] disabled:cursor-not-allowed disabled:opacity-40">Enjoy The Show</button>{localError && <p className="mt-3 rounded-xl bg-orange-50 px-3 py-3 text-center text-xs font-bold text-electric">{localError}</p>}</>;
 }
 
 function GuestForm({ initialFullName = '', initialPhone = '', onBack, onCreated }: { initialFullName?: string; initialPhone?: string; onBack: () => void; onCreated: (participant: Participant) => void }) {
