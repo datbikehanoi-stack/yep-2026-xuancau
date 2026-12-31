@@ -208,14 +208,35 @@ function IdentityBox({ participant, onReset }: { participant: Participant; onRes
 function InfoRow({ label, value }: { label: string; value: string }) { return <div className="flex items-start gap-2 min-w-0"><span className="shrink-0 text-xs font-normal text-slate-500">{label}</span><strong className="min-w-0 flex-1 break-words whitespace-normal leading-snug text-left text-[13px] font-normal text-ink">{value}</strong></div>; }
 function SearchForm({ query, setQuery, showResults, setShowResults, results, selectParticipant, canSearch, loading, findParticipant }: { query: string; setQuery: (value: string) => void; showResults: boolean; setShowResults: (value: boolean) => void; results: Participant[]; selectParticipant: (item: Participant) => void; canSearch: boolean; loading: boolean; findParticipant: () => void }) {
   const [guestMode, setGuestMode] = useState(false);
-  if (guestMode) return <GuestForm onBack={() => setGuestMode(false)} onCreated={selectParticipant} />;
-  return <><div className="mb-7"><p className="text-xl font-black">Xác nhận tham dự</p><p className="mt-1 text-sm text-black/45">Nhập số điện thoại hoặc chọn tên của bạn</p></div><div className="relative"><label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-black/45">Số điện thoại / Họ và tên</label><div className={`flex items-center gap-3 rounded-2xl border bg-[#fafafa] px-4 py-4 transition ${showResults ? 'border-electric ring-4 ring-electric/10' : 'border-black/10'}`}><Search size={18} className="text-black/35" /><input autoComplete="off" value={query} onFocus={() => setShowResults(true)} onChange={(event) => { setQuery(event.target.value); setShowResults(true); }} onKeyDown={(event) => event.key === 'Enter' && findParticipant()} placeholder="VD: 0901 234 567" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-black/25" /><ChevronDown size={17} className="text-black/30" /></div>{showResults && query && <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-2xl border border-black/10 bg-white p-1 shadow-2xl">{results.length ? results.map((item) => <button key={item.id} onMouseDown={() => selectParticipant(item)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-electric/5"><Avatar participant={item} className="h-9 w-9 rounded-full" /><span className="min-w-0"><span className="block truncate text-sm font-bold">{item.full_name}</span><span className="text-xs text-black/40">{item.phone} · {item.department || 'Xuân Cầu'}{item.is_guest ? ' · Khách mời' : ''}</span></span></button>) : <p className="px-3 py-4 text-xs text-black/45">Đang tìm kiếm nhân sự...</p>}</div>}</div><button disabled={!canSearch || loading} onClick={findParticipant} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-electric px-5 py-4 text-sm font-black text-white transition hover:bg-[#e95813] disabled:cursor-not-allowed disabled:opacity-40">{loading && <Loader2 size={17} className="animate-spin" />} Xác nhận Check-in</button><button type="button" onClick={() => setGuestMode(true)} className="mt-3 w-full rounded-2xl border border-electric/40 bg-orange-50 px-5 py-3 text-sm font-black text-electric transition hover:bg-orange-100">Khách mời check-in</button></>;
+  const [guestPrefill, setGuestPrefill] = useState({ fullName: '', phone: '' });
+  const [localError, setLocalError] = useState('');
+
+  const handleEnjoy = async () => {
+    const term = query.trim();
+    if (!term) { setLocalError('Vui lòng nhập số điện thoại hoặc họ và tên của bạn'); return; }
+    setLocalError('');
+    const exactLocal = results.find((item) => item.phone === term || item.full_name.trim().toLowerCase() === term.toLowerCase());
+    if (exactLocal) { selectParticipant(exactLocal); return; }
+    if (!isSupabaseConfigured) { setGuestPrefill(/^\d+$/.test(term) ? { fullName: '', phone: term } : { fullName: term, phone: '' }); setGuestMode(true); return; }
+    try {
+      const { data } = await supabase.from('yep_participants').select('*').or(`phone.eq.${term},full_name.ilike.%${term}%`).limit(10);
+      const exact = (data as Participant[] | null)?.find((item) => item.phone === term || item.full_name.trim().toLowerCase() === term.toLowerCase());
+      if (exact) selectParticipant(exact);
+      else { setGuestPrefill(/^\d+$/.test(term) ? { fullName: '', phone: term } : { fullName: term, phone: '' }); setGuestMode(true); }
+    } catch {
+      setGuestPrefill(/^\d+$/.test(term) ? { fullName: '', phone: term } : { fullName: term, phone: '' });
+      setGuestMode(true);
+    }
+  };
+
+  if (guestMode) return <GuestForm initialFullName={guestPrefill.fullName} initialPhone={guestPrefill.phone} onBack={() => setGuestMode(false)} onCreated={selectParticipant} />;
+  return <><div className="mb-7"><p className="text-xl font-black">Xác nhận tham dự</p><p className="mt-1 text-sm text-black/45">Nhập số điện thoại hoặc chọn tên của bạn</p></div><div className="relative"><label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-black/45">Số điện thoại / Họ và tên</label><div className={`flex items-center gap-3 rounded-2xl border bg-[#fafafa] px-4 py-4 transition ${showResults ? 'border-electric ring-4 ring-electric/10' : 'border-black/10'}`}><Search size={18} className="text-black/35" /><input autoComplete="off" value={query} onFocus={() => setShowResults(true)} onChange={(event) => { setQuery(event.target.value); setShowResults(true); setLocalError(''); }} onKeyDown={(event) => event.key === 'Enter' && handleEnjoy()} placeholder="VD: 0901 234 567" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-black/25" /><ChevronDown size={17} className="text-black/30" /></div>{showResults && query && <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-2xl border border-black/10 bg-white p-1 shadow-2xl">{results.length ? results.map((item) => <button key={item.id} onMouseDown={() => selectParticipant(item)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-electric/5"><Avatar participant={item} className="h-9 w-9 rounded-full" /><span className="min-w-0"><span className="block truncate text-sm font-bold">{item.full_name}</span><span className="text-xs text-black/40">{item.phone} · {item.department || 'Xuân Cầu'}{item.is_guest ? ' · Khách mời' : ''}</span></span></button>) : <p className="px-3 py-4 text-xs text-black/45">Không tìm thấy CBNV phù hợp — bấm “Enjoy The Show” để check-in với tư cách Khách mời.</p>}</div>}</div><button type="button" disabled={loading} onClick={handleEnjoy} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-electric px-5 py-4 text-sm font-black text-white transition hover:bg-[#e95813] disabled:cursor-not-allowed disabled:opacity-40">Enjoy The Show</button>{localError && <p className="mt-3 rounded-xl bg-orange-50 px-3 py-3 text-center text-xs font-bold text-electric">{localError}</p>}</>;
 }
 
-function GuestForm({ onBack, onCreated }: { onBack: () => void; onCreated: (participant: Participant) => void }) {
-  const [fullName, setFullName] = useState('');
+function GuestForm({ initialFullName = '', initialPhone = '', onBack, onCreated }: { initialFullName?: string; initialPhone?: string; onBack: () => void; onCreated: (participant: Participant) => void }) {
+  const [fullName, setFullName] = useState(initialFullName);
   const [department, setDepartment] = useState('Khách mời');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(initialPhone);
   const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
   const [photoUrl, setPhotoUrl] = useState('');
   const [savingGuest, setSavingGuest] = useState(false);
