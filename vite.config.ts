@@ -25,6 +25,7 @@ export default defineConfig({
         main: resolve(process.cwd(), 'index.html'),
         checkin: resolve(process.cwd(), 'checkin/index.html'),
         stage: resolve(process.cwd(), 'stage/index.html'),
+        minigame: resolve(process.cwd(), 'minigame/index.html'),
       },
     },
   },
