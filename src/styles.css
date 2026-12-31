@@ -210,7 +210,7 @@ main header > span { display:none; }
 .mystery-replay-button:hover { background: #ff671d; color: white; }
 .mystery-load-note { margin: 12px 0 0; color: #a22c3c; font-size: 11px; }
 .mystery-gift-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
-.mystery-gift-card { height: clamp(136px, 16vw, 158px); min-width: 0; border: 0; border-radius: 16px; background: transparent; perspective: 950px; cursor: pointer; }
+.mystery-gift-card { height: 178px; min-width: 0; border: 0; border-radius: 16px; background: transparent; perspective: 950px; cursor: pointer; }
 .mystery-gift-card:disabled { cursor: default; }
 .mystery-gift-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
 .mystery-gift-card:not(:disabled):not(.is-selected):not(.is-revealed) .mystery-gift-inner { animation: mystery-gift-sway 6s ease-in-out infinite; transform-origin: 50% 72%; }
@@ -221,7 +221,13 @@ main header > span { display:none; }
 .mystery-gift-card.is-revealed .mystery-gift-inner { transform: none !important; animation: none !important; }
 .mystery-gift-card.is-revealed .mystery-gift-front { display: none; }
 .mystery-gift-front, .mystery-gift-back { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(162,44,60,.16); border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(0); }
-.mystery-gift-front { padding: 8px; background: linear-gradient(145deg, #fffdf8, #f4e7dc); box-shadow: 0 8px 20px rgba(84,25,36,.13); }
+.mystery-gift-front { padding: 10px; background: linear-gradient(145deg, #351020, #140911); box-shadow: 0 10px 24px rgba(16,2,10,.32), inset 0 0 0 1px rgba(255,212,134,.12); }
+.mystery-lucky-card-front { border: 1px solid rgba(255,212,134,.72); color: #fffdf7; gap: 8px; text-align: center; }
+.mystery-lucky-card-front::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(255,212,134,.28); border-radius: 12px; background: radial-gradient(circle at 50% 38%, rgba(255,103,29,.2), transparent 40%); }
+.mystery-card-symbol { position: relative; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgba(255,212,134,.7); border-radius: 50%; color: #ffd486; font-size: 25px; text-shadow: 0 0 18px rgba(255,212,134,.9); }
+.mystery-lucky-card-front b, .mystery-lucky-card-front small { position: relative; }
+.mystery-lucky-card-front b { color: #ffd486; font-size: 13px; letter-spacing: .08em; line-height: 1.1; }
+.mystery-lucky-card-front small { color: rgba(255,253,247,.58); font-size: 9px; letter-spacing: .2em; }
 .mystery-gift-back { flex-direction: column; gap: 8px; transform: rotateY(180deg) translateZ(0); background: linear-gradient(145deg, #9d2f42, #541321); padding: 12px; color: #fffdf7; text-align: center; }
 .mystery-gift-card.is-revealed .mystery-gift-back { display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 1; visibility: visible; transform: none !important; backface-visibility: visible; -webkit-backface-visibility: visible; border: 2px solid rgba(255,103,29,.7); background: linear-gradient(145deg, #9d2f42, #541321); }
 .mystery-revealed-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: rgba(255,212,134,.18); color: #ffd486; font-size: 21px; }
@@ -232,6 +238,7 @@ main header > span { display:none; }
 .mystery-prize-image-large { width: 180px; height: 180px; padding: 10px; }
 @media (max-width: 639px) { .mystery-prize-image { width: 80px; height: 80px; padding: 6px; } .mystery-prize-image-large { width: 150px; height: 150px; } }
 @media (min-width: 640px) { .mystery-prize-image { width: 96px; height: 96px; } .mystery-prize-image-large { width: 210px; height: 210px; } }
+@media (min-width: 768px) { .mystery-gift-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; } .mystery-gift-card { height: 220px; } }
 .mystery-reveal-fallback-icon { display: grid; width: 42px; height: 42px; place-items: center; margin-bottom: 4px; border-radius: 50%; background: rgba(255,212,134,.18); color: #ffd486; font-size: 26px; }
 .mystery-reveal-fallback-icon.is-large { width: 78px; height: 78px; font-size: 48px; }
 .mystery-gift-image { width: min(112px, 88%); height: min(112px, 88%); object-fit: contain; filter: drop-shadow(0 12px 9px rgba(83,27,38,.2)); transform: scale(1.05); }
@@ -260,18 +267,6 @@ main header > span { display:none; }
 .mystery-cta { background: #ff671d; color: white; }
 .mystery-show-all { border: 1px solid #a22c3c; background: #a22c3c; color: #fff; box-shadow: 0 7px 16px rgba(162,44,60,.22); }
 .mystery-modal-replay { display: flex; margin: 10px auto 0; border: 0; background: transparent; padding: 5px 10px; color: #8e5360; font-size: 11px; }
-.mystery-snow-scene { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.mystery-hill { position: absolute; bottom: -18%; width: 70%; height: 52%; border-radius: 50% 50% 0 0; background: rgba(255,253,247,.12); transform: rotate(-8deg); }
-.mystery-hill-back { left: -12%; } .mystery-hill-front { right: -14%; height: 43%; background: rgba(255,253,247,.18); transform: rotate(8deg); }
-.mystery-tree { position: absolute; bottom: 13%; width: 0; height: 0; border-right: 25px solid transparent; border-bottom: 70px solid rgba(21,73,54,.65); border-left: 25px solid transparent; filter: drop-shadow(0 5px 3px rgba(0,0,0,.2)); }
-.mystery-tree::after { content: ''; position: absolute; left: -4px; top: 64px; width: 8px; height: 20px; background: #63352a; }
-.mystery-tree-one { left: 7%; } .mystery-tree-two { right: 10%; bottom: 18%; transform: scale(.72); }
-.mystery-snowman { position: absolute; right: 26%; bottom: 10%; width: 34px; height: 34px; border-radius: 50%; background: #fff; box-shadow: 0 -23px 0 -4px #fff; opacity: .75; }
-.mystery-reindeer, .mystery-santa { position: absolute; top: 16%; opacity: .52; animation: mystery-fly 16s linear infinite; }
-.mystery-reindeer { left: 20%; font-size: 26px; } .mystery-santa { left: 70%; animation-delay: -7s; font-size: 24px; }
-@keyframes mystery-fly { from { transform: translateX(-30vw); } to { transform: translateX(45vw); } }
-.mystery-snowflake { position: absolute; left: var(--snow-x); top: -10px; width: var(--snow-size); height: var(--snow-size); border-radius: 50%; background: #fff; opacity: .7; animation: mystery-snowfall 9s linear var(--snow-delay) infinite; }
-@keyframes mystery-snowfall { to { transform: translate3d(18px, 110vh, 0); opacity: .08; } }
 .mystery-gala-scene { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .mystery-bokeh { position: absolute; left: var(--bokeh-x); top: var(--bokeh-y); width: var(--bokeh-size); height: var(--bokeh-size); border-radius: 50%; background: radial-gradient(circle, rgba(243,223,182,.34), rgba(255,103,29,.12) 38%, transparent 72%); filter: blur(4px); opacity: .5; animation: gala-bokeh 8s ease-in-out var(--bokeh-delay) infinite alternate; }
 .mystery-gala-spark { position: absolute; left: var(--spark-x); top: var(--spark-y); width: var(--spark-size); height: var(--spark-size); border-radius: 50%; background: #f3dfb6; box-shadow: 0 0 14px 3px rgba(243,223,182,.75); opacity: .2; animation: gala-sparkle 3.8s ease-in-out var(--spark-delay) infinite; }

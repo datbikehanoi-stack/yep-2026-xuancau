@@ -5,6 +5,7 @@ const CACHE_KEY = 'yep_minigame_prizes_v3';
 const OPENING_MS = 2000;
 const REVEAL_GAP_MS = 950;
 const HINT_BEFORE_REVEAL_MS = 350;
+const luckyCardLabels = ['TÀI LỘC', 'PHÚ QUÝ', 'THỊNH VƯỢNG', 'BỨT PHÁ', 'MAY MẮN', 'VIÊN MÃN'];
 
 const fallbackMessages = [
   'Chúc bạn một năm mới rực rỡ, nhiều niềm vui!',
@@ -126,13 +127,6 @@ function completeSixPrizes(values) {
   return result.slice(0, 6);
 }
 
-function GiftBoxVisual() {
-  const [imageFailed, setImageFailed] = useState(false);
-  if (imageFailed) {
-    return <span className="mystery-gift-fallback" aria-hidden="true"><span className="mystery-gift-lid" /><span className="mystery-gift-ribbon" /><span className="mystery-gift-body" /></span>;
-  }
-  return <img src="/gift-box-white.png" alt="Hộp quà bí ẩn" className="mystery-gift-image" onError={() => setImageFailed(true)} />;
-}
 
 function PrizeRevealVisual({ prize, large = false }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -332,7 +326,7 @@ export default function MysteryGiftGameCore() {
       </section>
       <section className="mystery-layout">
         <section className="mystery-game-card">
-          <div className="mystery-game-heading"><div><p className="mystery-card-label">MỞ HỘP QUÀ BÍ ẨN</p><h2>Chọn một hộp quà may mắn</h2></div><button type="button" onClick={replay} className="mystery-replay-button">↻ Chơi lại</button></div>
+          <div className="mystery-game-heading"><div><p className="mystery-card-label">LẬT THẺ BÀI MAY MẮN</p><h2>Chọn một thẻ bài may mắn</h2></div><button type="button" onClick={replay} className="mystery-replay-button">↻ Chơi lại</button></div>
           {loadError && <p className="mystery-load-note">Đang dùng dữ liệu dự phòng: {loadError}</p>}
           <div className={`mystery-gift-grid ${phase !== 'idle' ? 'is-busy' : ''}`}>
             {boxes.map((prize, index) => {
@@ -340,9 +334,9 @@ export default function MysteryGiftGameCore() {
               const isSelected = selectedIndex === index;
               const isMessage = isMessagePrize(prize);
               const boxMessage = prize.message || prize.description;
-              return <button key={`${prize.id}-${index}`} type="button" disabled={phase !== 'idle' || isOpen} onClick={() => openBox(index)} className={`mystery-gift-card sway-pair-${Math.floor(index / 2)} ${isOpen ? 'is-revealed' : ''} ${isSelected ? 'is-selected' : ''} ${hinted.has(index) ? 'is-hinted' : ''}`} aria-label="Mở hộp quà bí ẩn">
+              return <button key={`${prize.id}-${index}`} type="button" disabled={phase !== 'idle' || isOpen} onClick={() => openBox(index)} className={`mystery-gift-card sway-pair-${Math.floor(index / 2)} ${isOpen ? 'is-revealed' : ''} ${isSelected ? 'is-selected' : ''} ${hinted.has(index) ? 'is-hinted' : ''}`} aria-label={`Lật thẻ bài ${luckyCardLabels[index]}`}>
                 <span className="mystery-gift-inner">
-                  {!isOpen ? <span className="mystery-gift-front"><GiftBoxVisual /></span> : <span className="mystery-gift-back mystery-gift-revealed">
+                  {!isOpen ? <span className="mystery-gift-front mystery-lucky-card-front"><span className="mystery-card-symbol">✦</span><b>{luckyCardLabels[index]}</b><small>XC · 2026</small></span> : <span className="mystery-gift-back mystery-gift-revealed">
                     <PrizeRevealVisual prize={prize} />
                     <b>{prize.name || prize.displayName}</b>
                     {boxMessage && <small>{boxMessage}</small>}
@@ -352,10 +346,10 @@ export default function MysteryGiftGameCore() {
               </button>;
             })}
           </div>
-          <p className="mystery-status">{phase === 'opening' ? 'Đang mở hộp quà may mắn...' : loading ? 'Đang chuẩn bị những món quà bất ngờ...' : 'Chạm vào một hộp quà để bắt đầu'}</p>
+          <p className="mystery-status">{phase === 'opening' ? 'Đang mở thẻ quà may mắn...' : loading ? 'Đang chuẩn bị những món quà bất ngờ...' : 'Chạm vào một thẻ bài để bắt đầu'}</p>
         </section>
       </section>
     </div>
-    {showPopup && result && <><ConfettiBurst /><div className="mystery-modal" role="dialog" aria-modal="true" onClick={closePopup}><div className="mystery-modal-card" onClick={(event) => event.stopPropagation()}><button type="button" className="mystery-modal-close" onClick={closePopup} aria-label="Đóng">×</button><p className="mystery-modal-kicker">✦ CHÚC MỪNG ✦</p><div className="mystery-modal-gift"><PrizeRevealVisual prize={result} large /></div><h2>{result.name || result.displayName}</h2>{result.message && <p className="mystery-full-message">{result.message}</p>}<p className="mystery-modal-subtitle">Bạn đã mở được một món quà thật đặc biệt!</p><button type="button" onClick={closePopup} className="mystery-show-all">Xem tất cả hộp quà ({countdown}s)</button><button type="button" onClick={replay} className="mystery-replay-button mystery-modal-replay">Chơi lại</button></div></div></>}
+    {showPopup && result && <><ConfettiBurst /><div className="mystery-modal" role="dialog" aria-modal="true" onClick={closePopup}><div className="mystery-modal-card" onClick={(event) => event.stopPropagation()}><button type="button" className="mystery-modal-close" onClick={closePopup} aria-label="Đóng">×</button><p className="mystery-modal-kicker">✦ CHÚC MỪNG ✦</p><div className="mystery-modal-gift"><PrizeRevealVisual prize={result} large /></div><h2>{result.name || result.displayName}</h2>{result.message && <p className="mystery-full-message">{result.message}</p>}<p className="mystery-modal-subtitle">Bạn đã mở được một món quà thật đặc biệt!</p><button type="button" onClick={closePopup} className="mystery-show-all">Xem tất cả thẻ bài ({countdown}s)</button><button type="button" onClick={replay} className="mystery-replay-button mystery-modal-replay">Chơi lại</button></div></div></>}
   </main>;
 }
