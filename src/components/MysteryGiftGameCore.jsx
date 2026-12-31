@@ -68,7 +68,7 @@ function mapPrize(row, index) {
 }
 
 function isMessagePrize(prize) {
-  const normalized = String(prize.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const normalized = String(prize.name || prize.displayName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   return normalized.includes('thong diep');
 }
 
@@ -363,7 +363,7 @@ export default function MysteryGiftGameCore() {
                     <PrizeRevealVisual prize={prize} message={boxMessage} />
                     {!isMessage && <b className="mystery-prize-name">{prize.name || prize.displayName}</b>}
                     {!isMessage && boxMessage && <small>{boxMessage}</small>}
-                    {isSelected && <em className="mystery-received-badge">Bạn đã nhận</em>}
+                    {isSelected && <em className="mystery-received-badge" aria-label="Bạn đã nhận" title="Bạn đã nhận">✓</em>}
                   </span>}
                 </span>
               </button>;
