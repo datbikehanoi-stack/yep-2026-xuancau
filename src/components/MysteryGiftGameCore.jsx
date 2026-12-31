@@ -68,8 +68,9 @@ function mapPrize(row, index) {
 }
 
 function isMessagePrize(prize) {
-  const normalized = String(prize.name || prize.displayName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  return normalized.includes('thong diep');
+  const raw = String(prize?.name || prize?.displayName || '').trim().toLowerCase();
+  const normalized = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return raw.includes('thông điệp') || normalized.includes('thong diep');
 }
 
 function isMajorPrize(prize) {
@@ -114,7 +115,7 @@ function shuffle(values) {
 
 function withBoxMessage(prize) {
   const isMessage = isMessagePrize(prize);
-  const messages = isMessage ? (prize.messages.length ? prize.messages : fallbackMessages) : [];
+  const messages = isMessage ? ((Array.isArray(prize?.messages) && prize.messages.length) ? prize.messages : fallbackMessages) : [];
   const displayMessage = messages.length ? messages[Math.floor(Math.random() * messages.length)] : '';
   return { ...prize, displayMessage, message: displayMessage };
 }
@@ -144,10 +145,15 @@ function PrizeRevealVisual({ prize, large = false, message = '' }) {
   const imageUrl = prize?.image_url || prize?.imageUrl || '';
   const isMessage = isMessagePrize(prize || {});
   if (isMessage) {
-    return <span className={`mystery-message-card ${large ? 'is-large' : ''}`}>
-      <span className="mystery-message-card-icon" aria-hidden="true">✉</span>
-      <strong>THÔNG ĐIỆP</strong>
-      {!large && (message || prize?.displayMessage || prize?.message) && <small>{message || prize.displayMessage || prize.message}</small>}
+    return <span className={`mystery-prize-frame mystery-message-visual ${large ? 'is-large' : ''}`}>
+      <span className="mystery-message-card-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" role="presentation">
+          <rect x="10" y="15" width="44" height="34" rx="5" fill="none" stroke="currentColor" strokeWidth="3" />
+          <path d="M12 20 32 36 52 20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m46 9 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="currentColor" />
+        </svg>
+      </span>
+      {(message || prize?.displayMessage || prize?.message) && <small className="mystery-message-in-frame">{message || prize.displayMessage || prize.message}</small>}
     </span>;
   }
   if (imageUrl && !imageFailed) {
@@ -361,8 +367,9 @@ export default function MysteryGiftGameCore() {
                 <span className="mystery-gift-inner">
                   {!isOpen ? <span className="mystery-gift-front mystery-lucky-card-front flex flex-col items-center justify-center text-center gap-3 sm:gap-4 w-full h-full p-4"><img src="/favicon.png" alt="Xuân Cầu" className="mystery-card-favicon w-14 h-14 sm:w-16 sm:h-16 object-contain mx-auto" /><span className="mystery-card-symbol mx-auto">✦</span><b className="text-center text-lg sm:text-xl md:text-2xl font-bold tracking-wider leading-tight">{luckyCardLabels[index]}</b></span> : <span className="mystery-gift-back mystery-gift-revealed">
                     <PrizeRevealVisual prize={prize} message={boxMessage} />
-                    {!isMessage && <b className="mystery-prize-name">{prize.name || prize.displayName}</b>}
-                    {!isMessage && boxMessage && <small>{boxMessage}</small>}
+                    <span className="mystery-prize-name-box">
+                      <b className="mystery-prize-name">{prize.name || prize.displayName}</b>
+                    </span>
                     {isSelected && <em className="mystery-received-badge" aria-label="Bạn đã nhận" title="Bạn đã nhận">✓</em>}
                   </span>}
                 </span>
