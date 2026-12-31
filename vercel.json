@@ -3,6 +3,8 @@
     { "source": "/checkin", "destination": "/checkin/index.html" },
     { "source": "/stage", "destination": "/stage/index.html" },
     { "source": "/luckydraw", "destination": "/luckydraw/index.html" },
-    { "source": "/luckydraw/(.*)", "destination": "/luckydraw/$1" }
+    { "source": "/luckydraw/(.*)", "destination": "/luckydraw/$1" },
+    { "source": "/minigame", "destination": "/minigame/index.html" },
+    { "source": "/minigame/(.*)", "destination": "/minigame/$1" }
   ]
 }
