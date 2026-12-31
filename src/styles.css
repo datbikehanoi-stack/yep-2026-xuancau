@@ -177,15 +177,15 @@ main header > span { display:none; }
 }
 
 /* Mystery Gift mini game */
-.mystery-page { position: relative; min-height: 100svh; overflow: hidden; color: #fffdf7; background: radial-gradient(circle at 74% 12%, rgba(243,223,182,.15), transparent 24%), radial-gradient(circle at 20% 76%, rgba(255,103,29,.11), transparent 28%), linear-gradient(145deg, #2b0a18 0%, #1a0812 48%, #0d060b 100%); }
-.mystery-content { position: relative; z-index: 2; width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 42px; }
+.mystery-page { --gala-wine: #2b0a18; --gala-deep: #0d060b; --gala-gold: #d4af37; --gala-champagne: #f3dfb6; --gala-orange: #ff671d; position: relative; min-height: 100svh; overflow: hidden; color: #fffdf7; background: radial-gradient(circle at 74% 12%, rgba(243,223,182,.15), transparent 24%), radial-gradient(circle at 20% 76%, rgba(255,103,29,.11), transparent 28%), linear-gradient(145deg, var(--gala-wine) 0%, #1a0812 48%, var(--gala-deep) 100%); }
+.mystery-content { position: relative; z-index: 2; width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 10px 0 16px; }
 .mystery-header { display: flex; align-items: center; justify-content: space-between; }
 .mystery-logo-link img { display: block; width: auto; height: 44px; object-fit: contain; }
 .mystery-home-link { border: 1px solid rgba(255,253,247,.35); border-radius: 999px; color: #fffdf7; background: rgba(50,10,20,.35); padding: 9px 14px; font-size: 12px; font-weight: 800; text-decoration: none; transition: .2s ease; }
 .mystery-home-link:hover { border-color: #ffd486; background: #ff671d; transform: translateY(-1px); }
-.mystery-hero { position: relative; max-width: 760px; margin: 40px auto 30px; text-align: center; }
+.mystery-hero { position: relative; max-width: 760px; margin: 8px auto 10px; text-align: center; }
 .mystery-kicker, .mystery-card-label, .mystery-offer-label, .mystery-modal-kicker { margin: 0; color: #ffd486; font-size: 11px; font-weight: 900; letter-spacing: .25em; text-transform: uppercase; }
-.mystery-hero h1 { margin: 8px 0 0; color: #fffdf7; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(58px, 10vw, 132px); font-weight: 600; line-height: .88; letter-spacing: -.05em; text-shadow: 0 8px 30px rgba(35,4,12,.35); }
+.mystery-hero h1 { margin: 3px 0 0; color: #fffdf7; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(42px, 5.5vw, 72px); font-weight: 600; line-height: .86; letter-spacing: -.05em; white-space: nowrap; text-shadow: 0 8px 30px rgba(35,4,12,.35); }
 .mystery-hero h1 span { display: block; background: linear-gradient(120deg, #fffdf7 15%, #f3dfb6 55%, #cfa662); background-clip: text; -webkit-background-clip: text; color: transparent; }
 .mystery-hero h1 em { color: #ffbd72; font-style: normal; }
 .mystery-sparkle { position: absolute; color: #fff5d6; font-size: 26px; text-shadow: 0 0 18px #ffd486; animation: mystery-sparkle 2.8s ease-in-out infinite; }
@@ -202,18 +202,18 @@ main header > span { display:none; }
 .mystery-countdown b { color: #ffd486; font-size: 22px; letter-spacing: .05em; }
 .mystery-note { margin-top: auto; color: rgba(255,253,247,.7); font-size: 12px; line-height: 1.5; }
 .mystery-note b { color: #ff9b62; }
-.mystery-game-card { width: 100%; min-width: 0; padding: clamp(24px, 3vw, 42px); background: rgba(255,253,247,.97); color: #42101c; }
+.mystery-game-card { width: 100%; min-width: 0; padding: clamp(14px, 1.5vw, 20px); border-color: rgba(212,175,55,.28); background: rgba(255,255,255,.04); backdrop-filter: blur(12px); color: #fffdf7; }
 .mystery-game-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.mystery-game-heading h2 { margin: 5px 0 0; color: #45101d; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1; }
-.mystery-card-label { color: #a22c3c; }
-.mystery-replay-button { flex: 0 0 auto; border: 1px solid rgba(162,44,60,.25); border-radius: 999px; background: #fff8ed; padding: 9px 13px; color: #a22c3c; font-size: 12px; font-weight: 900; cursor: pointer; }
-.mystery-replay-button:hover { background: #ff671d; color: white; }
-.mystery-load-note { margin: 12px 0 0; color: #a22c3c; font-size: 11px; }
-.mystery-gift-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.mystery-game-heading h2 { margin: 4px 0 0; color: #fffdf7; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; line-height: 1; }
+.mystery-card-label { color: var(--gala-champagne); }
+.mystery-replay-button { flex: 0 0 auto; border: 1px solid rgba(212,175,55,.68); border-radius: 999px; background: rgba(255,255,255,.05); padding: 9px 13px; color: var(--gala-champagne); font-size: 12px; font-weight: 900; cursor: pointer; transition: .2s ease; }
+.mystery-replay-button:hover { background: var(--gala-orange); color: white; transform: translateY(-1px); }
+.mystery-load-note { margin: 12px 0 0; color: var(--gala-champagne); font-size: 11px; }
+.mystery-gift-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
 .mystery-gift-card { height: 220px; min-width: 0; border: 0; border-radius: 16px; background: transparent; perspective: 950px; cursor: pointer; }
 .mystery-gift-card:disabled { cursor: default; }
-.mystery-gift-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
-.mystery-gift-card:not(:disabled):not(.is-selected):not(.is-revealed) .mystery-gift-inner { animation: mystery-gift-sway 6s ease-in-out infinite; transform-origin: 50% 72%; }
+.mystery-gift-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.175,.885,.32,1.275); }
+.mystery-gift-card:not(:disabled):not(.is-selected):not(.is-revealed) .mystery-gift-inner { animation: none; transform: none; }
 .mystery-gift-card.sway-pair-1 .mystery-gift-inner { animation-delay: -2s; }
 .mystery-gift-card.sway-pair-2 .mystery-gift-inner { animation-delay: -4s; }
 .mystery-gift-card.is-selected .mystery-gift-inner { animation: gift-anticipation-shake .16s ease-in-out infinite; }
@@ -222,23 +222,37 @@ main header > span { display:none; }
 .mystery-gift-card.is-revealed .mystery-gift-front { display: none; }
 .mystery-gift-front, .mystery-gift-back { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(162,44,60,.16); border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(0); }
 .mystery-gift-front { padding: 10px; background: linear-gradient(145deg, #351020, #140911); box-shadow: 0 10px 24px rgba(16,2,10,.32), inset 0 0 0 1px rgba(255,212,134,.12); }
-.mystery-lucky-card-front { border: 1px solid rgba(255,212,134,.72); color: #fffdf7; gap: 8px; text-align: center; }
+.mystery-gift-card:not(:disabled):hover .mystery-lucky-card-front { border-color: var(--gala-champagne); box-shadow: 0 0 26px rgba(212,175,55,.26), inset 0 0 0 1px rgba(255,255,255,.1); }
+.mystery-gift-card:not(:disabled):hover .mystery-lucky-card-front::after { content: ''; position: absolute; inset: -30% -70%; background: linear-gradient(110deg, transparent 42%, rgba(255,253,247,.16) 50%, transparent 58%); transform: translateX(-55%) rotate(10deg); animation: luxury-shimmer .85s ease-out; pointer-events: none; }
+.mystery-gift-card.is-dimmed { opacity: .42; filter: saturate(.65); }
+.mystery-gift-card.is-dimmed:hover { opacity: .7; }
+.mystery-lucky-card-front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 100%; padding: 16px; border: 1px solid rgba(212,175,55,.72); color: #fffdf7; text-align: center; transition: box-shadow .25s ease, border-color .25s ease; }
 .mystery-lucky-card-front::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(255,212,134,.28); border-radius: 12px; background: radial-gradient(circle at 50% 38%, rgba(255,103,29,.2), transparent 40%); }
-.mystery-card-favicon { position: relative; width: 40px; height: 40px; object-fit: contain; border-radius: 8px; opacity: .9; }
-.mystery-card-symbol { position: relative; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgba(255,212,134,.7); border-radius: 50%; color: #ffd486; font-size: 25px; text-shadow: 0 0 18px rgba(255,212,134,.9); }
+.mystery-card-favicon { position: relative; width: 56px; height: 56px; object-fit: contain; margin: -12px auto 10px; border-radius: 8px; opacity: .95; }
+.mystery-card-symbol { position: relative; display: grid; width: 48px; height: 48px; place-items: center; margin-top: 3px; border: 1px solid rgba(255,212,134,.7); border-radius: 50%; color: #ffd486; font-size: 25px; text-shadow: 0 0 18px rgba(255,212,134,.9); }
 .mystery-lucky-card-front b, .mystery-lucky-card-front small { position: relative; }
-.mystery-lucky-card-front b { color: #ffd486; font-size: 18px; font-weight: 800; letter-spacing: .12em; line-height: 1.1; }
+.mystery-lucky-card-front b { margin-top: 4px; color: #ffd486; font-size: 18px; font-weight: 800; letter-spacing: .12em; line-height: 1.1; text-align: center; }
 .mystery-lucky-card-front small { color: rgba(255,253,247,.58); font-size: 9px; letter-spacing: .2em; }
 .mystery-gift-back { flex-direction: column; gap: 8px; transform: rotateY(180deg) translateZ(0); background: linear-gradient(145deg, #9d2f42, #541321); padding: 12px; color: #fffdf7; text-align: center; }
-.mystery-gift-card.is-revealed .mystery-gift-back { display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 1; visibility: visible; transform: none !important; backface-visibility: visible; -webkit-backface-visibility: visible; border: 2px solid rgba(255,103,29,.7); background: linear-gradient(145deg, #9d2f42, #541321); }
+.mystery-gift-card.is-revealed .mystery-gift-back { display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 1; visibility: visible; transform: none !important; backface-visibility: visible; -webkit-backface-visibility: visible; border: 1px solid rgba(212,175,55,.62); background: linear-gradient(145deg, #641629, #1a050b); animation: luxury-card-reveal .8s cubic-bezier(.175,.885,.32,1.275) both; }
+.mystery-gift-card.is-major-prize .mystery-gift-back { border: 2px solid var(--gala-champagne); box-shadow: 0 0 0 1px var(--gala-gold), 0 0 34px rgba(243,223,182,.52), inset 0 0 30px rgba(212,175,55,.14); }
+.mystery-gift-card.is-major-prize .mystery-received-badge { background: linear-gradient(135deg, #f3dfb6, #cfa662); color: #2b0a18; }
 .mystery-revealed-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: rgba(255,212,134,.18); color: #ffd486; font-size: 21px; }
-.mystery-gift-back b { color: #ffd486; font-size: 15px; line-height: 1.1; }
-.mystery-gift-back small { display: -webkit-box; overflow: hidden; color: rgba(255,253,247,.9); font-size: 11px; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.mystery-received-badge { position: absolute; top: 9px; right: 9px; border: 1px solid #ffd486; border-radius: 999px; background: #c51e3b; padding: 4px 7px; color: #fff; font-size: 9px; font-style: normal; font-weight: 900; }
-.mystery-prize-image { display: block; width: 80px; height: 80px; flex: 0 0 auto; object-fit: contain; border: 1px solid rgba(255,255,255,.72); border-radius: 12px; background: rgba(255,255,255,.98); padding: 6px; margin-bottom: 6px; box-shadow: 0 8px 18px rgba(28,3,10,.28); }
-.mystery-prize-image-large { width: 180px; height: 180px; padding: 10px; }
-@media (max-width: 639px) { .mystery-prize-image { width: 80px; height: 80px; padding: 6px; } .mystery-prize-image-large { width: 150px; height: 150px; } }
-@media (min-width: 640px) { .mystery-prize-image { width: 96px; height: 96px; } .mystery-prize-image-large { width: 210px; height: 210px; } .mystery-gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } .mystery-gift-card { height: 260px; } .mystery-card-favicon { width: 48px; height: 48px; } .mystery-lucky-card-front b { font-size: 20px; } }
+.mystery-gift-back b { color: #fff3c9; font-size: clamp(18px, 1.8vw, 24px); font-weight: 900; line-height: 1.1; text-shadow: 0 2px 12px rgba(0,0,0,.45); }
+.mystery-gift-back small { display: -webkit-box; max-width: 92%; overflow: hidden; color: #fffdf7; font-size: clamp(12px, 1.1vw, 15px); font-weight: 600; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.mystery-received-badge { position: absolute; top: 9px; right: 9px; border: 1px solid var(--gala-champagne); border-radius: 4px 999px 999px 4px; background: linear-gradient(135deg, #cfa662, #9e1f36); padding: 5px 9px; color: #fffdf7; font-size: 9px; font-style: normal; font-weight: 900; box-shadow: 0 5px 12px rgba(0,0,0,.25); }
+.mystery-prize-image { display: block; width: min(170px, 82%); height: 150px; flex: 0 0 auto; object-fit: contain; border: 1px solid rgba(243,223,182,.72); border-radius: 16px; background: rgba(255,255,255,.98); padding: 6px; margin-bottom: 8px; filter: drop-shadow(0 10px 18px rgba(0,0,0,.48)); }
+.mystery-prize-image-large { width: 100%; height: 100%; max-width: 100%; max-height: 100%; padding: 18px; border: 0; border-radius: 16px; background: rgba(255,255,255,.98); object-fit: contain; }
+.mystery-message-card { display: flex; width: min(190px, 86%); min-height: 142px; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid rgba(243,223,182,.8); border-radius: 16px; background: linear-gradient(145deg, #f3dfb6, #cfa662); padding: 12px; color: #2b0a18; box-shadow: 0 10px 22px rgba(0,0,0,.35), inset 0 0 0 3px rgba(255,253,247,.24); text-align: center; }
+.mystery-message-card-icon { display: grid; width: 50px; height: 50px; place-items: center; border: 2px solid #9e1f36; border-radius: 14px; background: #fffdf7; color: #9e1f36; font-size: 28px; box-shadow: 0 5px 12px rgba(43,10,24,.25); }
+.mystery-message-card strong { color: #5e1527; font-size: 16px; font-weight: 950; letter-spacing: .1em; }
+.mystery-message-card small { display: -webkit-box; max-width: 100%; overflow: hidden; color: #3e1020; font-size: 12px; font-weight: 700; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.mystery-message-card.is-large { width: 100%; height: 100%; max-width: none; min-height: 0; border-radius: 18px; padding: 24px; }
+.mystery-message-card.is-large .mystery-message-card-icon { width: 82px; height: 82px; font-size: 46px; }
+.mystery-message-card.is-large strong { font-size: 24px; }
+.mystery-message-card.is-large small { display: block; max-width: 92%; color: #2b0a18; font-size: 19px; line-height: 1.35; }
+@media (max-width: 639px) { .mystery-prize-image { width: min(160px, 80%); height: 140px; } }
+@media (min-width: 640px) { .mystery-prize-image { width: min(190px, 84%); height: 170px; } .mystery-gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } .mystery-gift-card { height: 260px; } .mystery-card-favicon { width: 64px; height: 64px; } .mystery-lucky-card-front b { font-size: 20px; } }
 @media (min-width: 768px) { .mystery-gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .mystery-gift-card { height: 290px; } }
 .mystery-reveal-fallback-icon { display: grid; width: 42px; height: 42px; place-items: center; margin-bottom: 4px; border-radius: 50%; background: rgba(255,212,134,.18); color: #ffd486; font-size: 26px; }
 .mystery-reveal-fallback-icon.is-large { width: 78px; height: 78px; font-size: 48px; }
@@ -253,21 +267,22 @@ main header > span { display:none; }
 @keyframes mystery-gift-sway { 0%, 38%, 100% { transform: rotate(0deg) translateY(0) translateZ(0); } 45% { transform: rotate(-3deg) translateY(-2px) translateZ(0); } 53% { transform: rotate(3deg) translateY(-3px) translateZ(0); } 61% { transform: rotate(-1.5deg) translateY(0) translateZ(0); } 68% { transform: rotate(0deg) translateY(0) translateZ(0); } }
 @keyframes gift-anticipation-shake { 0% { transform: rotateY(0) translateX(0) translateZ(0); } 25% { transform: rotateY(0) translateX(-4px) rotate(-2deg) translateZ(0); } 75% { transform: rotateY(0) translateX(4px) rotate(2deg) translateZ(0); } 100% { transform: rotateY(0) translateX(0) translateZ(0); } }
 @keyframes animate-gift-hint { 0%, 100% { transform: rotateY(0) translateY(0) translateZ(0); } 50% { transform: rotateY(0) translateY(-7px) rotate(2deg) translateZ(0); } }
-.mystery-status { margin: 18px 0 0; color: #8e5360; font-size: 12px; font-weight: 800; text-align: center; }
+@keyframes luxury-shimmer { from { transform: translateX(-55%) rotate(10deg); } to { transform: translateX(55%) rotate(10deg); } }
+@keyframes luxury-card-reveal { from { opacity: .25; transform: rotateY(90deg) scale(.92) !important; } to { opacity: 1; transform: rotateY(0) scale(1) !important; } }
+.mystery-status { margin: 12px 0 0; color: rgba(255,253,247,.62); font-size: 12px; font-weight: 800; text-align: center; }
 .mystery-modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(35,5,14,.72); backdrop-filter: blur(9px); }
-.mystery-modal-card { position: relative; width: min(450px, 100%); border: 1px solid #ffd486; border-radius: 24px; background: linear-gradient(150deg, #fffdf7, #f8e7d5); padding: 28px 26px 24px; color: #4a1320; text-align: center; box-shadow: 0 25px 90px rgba(0,0,0,.45); animation: mystery-modal-in .35s ease-out; }
+.mystery-modal-card { position: relative; width: min(640px, 100%); max-height: calc(100vh - 28px); overflow: auto; border: 1px solid #ffd486; border-radius: 24px; background: linear-gradient(145deg, #421020, #1a050b 72%); padding: 24px 26px 22px; color: #fffdf7; text-align: center; box-shadow: 0 25px 90px rgba(0,0,0,.65), 0 0 40px rgba(212,175,55,.16); animation: mystery-modal-in .35s ease-out; }
 @keyframes mystery-modal-in { from { opacity: 0; transform: scale(.88) translateY(18px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-.mystery-modal-close { position: absolute; right: 12px; top: 8px; border: 0; background: transparent; color: #8f3446; font-size: 28px; line-height: 1; cursor: pointer; }
-.mystery-modal-gift { display: grid; width: 112px; height: 112px; place-items: center; margin: 14px auto 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 7px rgba(255,212,134,.35), 0 12px 30px rgba(92,23,37,.16); }
-.mystery-modal-gift .mystery-gift-image { width: 86px; height: 86px; }
-.mystery-modal-gift .mystery-gift-fallback { transform: scale(1.15); }
-.mystery-modal-card h2 { margin: 12px 0 0; color: #8f263b; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; line-height: 1; }
-.mystery-full-message { margin: 14px auto 0; max-width: 360px; color: #4a1320; font-size: 18px; font-weight: 800; line-height: 1.35; }
-.mystery-modal-subtitle { margin: 12px 0 0; color: #8e5360; font-size: 12px; }
+.mystery-modal-close { position: absolute; right: 12px; top: 8px; border: 0; background: transparent; color: #ffd486; font-size: 28px; line-height: 1; cursor: pointer; }
+.mystery-modal-gift { display: grid; width: min(100%, 520px); height: clamp(220px, 42vw, 320px); place-items: center; margin: 12px auto 10px; border: 1px solid rgba(243,223,182,.7); border-radius: 20px; background: rgba(255,255,255,.08); padding: 8px; box-shadow: 0 0 0 5px rgba(255,212,134,.12), 0 14px 36px rgba(0,0,0,.36); }
+.mystery-modal-gift .mystery-message-card { margin: 0; }
+.mystery-modal-card h2 { margin: 12px 0 0; color: #fff3c9; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(30px, 5vw, 42px); font-weight: 800; line-height: 1; text-shadow: 0 2px 16px rgba(0,0,0,.45); }
+.mystery-full-message { margin: 12px auto 0; max-width: 540px; color: #fffdf7; font-size: clamp(16px, 2vw, 21px); font-weight: 800; line-height: 1.35; }
+.mystery-modal-subtitle { margin: 10px 0 0; color: rgba(255,253,247,.78); font-size: 12px; }
 .mystery-cta, .mystery-show-all { display: inline-flex; align-items: center; justify-content: center; margin-top: 18px; border-radius: 999px; padding: 11px 18px; font-size: 12px; font-weight: 900; text-decoration: none; cursor: pointer; }
 .mystery-cta { background: #ff671d; color: white; }
 .mystery-show-all { border: 1px solid #a22c3c; background: #a22c3c; color: #fff; box-shadow: 0 7px 16px rgba(162,44,60,.22); }
-.mystery-modal-replay { display: flex; margin: 10px auto 0; border: 0; background: transparent; padding: 5px 10px; color: #8e5360; font-size: 11px; }
+.mystery-modal-replay { display: flex; margin: 10px auto 0; border: 0; background: transparent; padding: 5px 10px; color: #ffd486; font-size: 11px; }
 .mystery-gala-scene { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .mystery-bokeh { position: absolute; left: var(--bokeh-x); top: var(--bokeh-y); width: var(--bokeh-size); height: var(--bokeh-size); border-radius: 50%; background: radial-gradient(circle, rgba(243,223,182,.34), rgba(255,103,29,.12) 38%, transparent 72%); filter: blur(4px); opacity: .5; animation: gala-bokeh 8s ease-in-out var(--bokeh-delay) infinite alternate; }
 .mystery-gala-spark { position: absolute; left: var(--spark-x); top: var(--spark-y); width: var(--spark-size); height: var(--spark-size); border-radius: 50%; background: #f3dfb6; box-shadow: 0 0 14px 3px rgba(243,223,182,.75); opacity: .2; animation: gala-sparkle 3.8s ease-in-out var(--spark-delay) infinite; }
@@ -279,8 +294,8 @@ main header > span { display:none; }
   .mystery-header { gap: 12px; }
   .mystery-logo-link img { height: 36px; }
   .mystery-home-link { padding: 7px 10px; font-size: 11px; }
-  .mystery-hero { margin: 30px auto 22px; }
-  .mystery-hero h1 { font-size: clamp(42px, 12vw, 66px); line-height: .88; }
+  .mystery-hero { margin: 18px auto 14px; }
+  .mystery-hero h1 { font-size: clamp(42px, 12vw, 66px); line-height: .88; white-space: normal; }
   .mystery-layout { grid-template-columns: 1fr; gap: 12px; }
   .mystery-offer-card { min-height: auto; padding: 16px; }
   .mystery-offer-card strong { font-size: 23px; }
@@ -303,7 +318,7 @@ main header > span { display:none; }
 @media (min-width: 640px) and (max-width: 767px) {
   .mystery-gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
   .mystery-gift-card { height: 260px; }
-  .mystery-card-favicon { width: 48px; height: 48px; }
+  .mystery-card-favicon { width: 64px; height: 64px; }
   .mystery-lucky-card-front b { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -72,6 +72,11 @@ function isMessagePrize(prize) {
   return normalized.includes('thong diep');
 }
 
+function isMajorPrize(prize) {
+  const name = String(prize?.name || prize?.displayName || '').toLowerCase();
+  return name.includes('iphone') || name.includes('500.000') || name.includes('500000');
+}
+
 function readCachedPrizes() {
   try {
     window.localStorage.removeItem('yep_2026_minigame_prizes_v1');
@@ -133,12 +138,19 @@ function completeEightPrizes(values) {
 }
 
 
-function PrizeRevealVisual({ prize, large = false }) {
+function PrizeRevealVisual({ prize, large = false, message = '' }) {
   const [imageFailed, setImageFailed] = useState(false);
   const imageUrl = prize?.image_url || prize?.imageUrl || '';
   const isMessage = isMessagePrize(prize || {});
+  if (isMessage) {
+    return <span className={`mystery-message-card ${large ? 'is-large' : ''}`}>
+      <span className="mystery-message-card-icon" aria-hidden="true">✉</span>
+      <strong>THÔNG ĐIỆP</strong>
+      {!large && (message || prize?.message) && <small>{message || prize.message}</small>}
+    </span>;
+  }
   if (imageUrl && !imageFailed) {
-    return <img src={imageUrl} alt={prize.name} className={`${large ? 'w-28 h-28 sm:w-32 sm:h-32 mystery-prize-image-large' : 'w-16 h-16 sm:w-20 sm:h-20'} object-contain rounded-lg bg-white/95 p-1 mb-1.5 mystery-prize-image`} loading="lazy" onError={() => setImageFailed(true)} />;
+    return <img src={imageUrl} alt={prize.name} className={`${large ? 'mystery-prize-image-large' : 'mystery-prize-image'} object-contain rounded-lg bg-white/95 p-1 mb-1.5`} loading="lazy" onError={() => setImageFailed(true)} />;
   }
   return <span className={`mystery-reveal-fallback-icon ${large ? 'is-large' : ''}`} aria-hidden="true">{isMessage ? '✉' : '🎁'}</span>;
 }
@@ -342,13 +354,13 @@ export default function MysteryGiftGameCore() {
               const isOpen = revealed.has(index);
               const isSelected = selectedIndex === index;
               const isMessage = isMessagePrize(prize);
-              const boxMessage = prize.message || prize.description;
-              return <button key={`${prize.id}-${index}`} type="button" disabled={phase !== 'idle' || isOpen} onClick={() => openBox(index)} className={`mystery-gift-card sway-pair-${Math.floor(index / 2)} ${isOpen ? 'is-revealed' : ''} ${isSelected ? 'is-selected' : ''} ${hinted.has(index) ? 'is-hinted' : ''}`} aria-label={`Lật thẻ bài ${luckyCardLabels[index]}`}>
+              const boxMessage = prize.message || (prize.description && prize.description !== prize.name ? prize.description : '');
+              return <button key={`${prize.id}-${index}`} type="button" disabled={phase !== 'idle' || isOpen} onClick={() => openBox(index)} className={`mystery-gift-card ${isOpen ? 'is-revealed' : ''} ${phase === 'revealed' && !isOpen ? 'is-dimmed' : ''} ${isSelected ? 'is-selected' : ''} ${isOpen && isMajorPrize(prize) ? 'is-major-prize' : ''} ${hinted.has(index) ? 'is-hinted' : ''}`} aria-label={`Lật thẻ bài ${luckyCardLabels[index]}`}>
                 <span className="mystery-gift-inner">
-                  {!isOpen ? <span className="mystery-gift-front mystery-lucky-card-front"><img src="/favicon.png" alt="" className="mystery-card-favicon" /><span className="mystery-card-symbol">✦</span><b>{luckyCardLabels[index]}</b></span> : <span className="mystery-gift-back mystery-gift-revealed">
-                    <PrizeRevealVisual prize={prize} />
-                    <b>{prize.name || prize.displayName}</b>
-                    {boxMessage && <small>{boxMessage}</small>}
+                  {!isOpen ? <span className="mystery-gift-front mystery-lucky-card-front flex flex-col items-center justify-center text-center gap-3 sm:gap-4 w-full h-full p-4"><img src="/favicon.png" alt="Xuân Cầu" className="mystery-card-favicon w-14 h-14 sm:w-16 sm:h-16 object-contain mx-auto" /><span className="mystery-card-symbol mx-auto">✦</span><b className="text-center text-lg sm:text-xl md:text-2xl font-bold tracking-wider leading-tight">{luckyCardLabels[index]}</b></span> : <span className="mystery-gift-back mystery-gift-revealed">
+                    <PrizeRevealVisual prize={prize} message={boxMessage} />
+                    {!isMessage && <b>{prize.name || prize.displayName}</b>}
+                    {!isMessage && boxMessage && <small>{boxMessage}</small>}
                     {isSelected && <em className="mystery-received-badge">Bạn đã nhận</em>}
                   </span>}
                 </span>
