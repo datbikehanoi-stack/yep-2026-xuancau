@@ -221,18 +221,11 @@ export default function MysteryGiftGameCore() {
         <a href="/" className="mystery-home-link">← Trang chủ</a>
       </header>
       <section className="mystery-hero">
-        <p className="mystery-kicker">YEAR END PARTY 2026</p>
-        <h1><span>TÂN TRANG XẾ SANG</span><span>RỘN RÀNG ĐÓN LỘC</span></h1>
+        <p className="mystery-kicker">XUÂN CẦU · YEP 2026</p>
+        <h1><span>YEAR END PARTY <em>2026</em></span></h1>
         <span className="mystery-sparkle mystery-sparkle-one">✦</span><span className="mystery-sparkle mystery-sparkle-two">✧</span>
       </section>
       <section className="mystery-layout">
-        <aside className="mystery-offer-card">
-          <p className="mystery-offer-label">ƯU ĐÃI ĐẶC BIỆT</p>
-          <strong>VOUCHER<br /><em>LÊN ĐẾN 5TR</em></strong>
-          <div className="mystery-voucher-art">🎁 <span>5TR</span></div>
-          <div className="mystery-countdown"><span>Hạn sử dụng</span><b>31.01.2027</b></div>
-          <p className="mystery-note">Áp dụng cho hóa đơn dịch vụ từ <b>200K</b></p>
-        </aside>
         <section className="mystery-game-card">
           <div className="mystery-game-heading"><div><p className="mystery-card-label">MỞ HỘP QUÀ BÍ ẨN</p><h2>Chọn một hộp quà may mắn</h2></div><button type="button" onClick={replay} className="mystery-replay-button">↻ Chơi lại</button></div>
           {loadError && <p className="mystery-load-note">Đang dùng dữ liệu dự phòng: {loadError}</p>}
@@ -240,7 +233,7 @@ export default function MysteryGiftGameCore() {
             {displayPrizes.map((prize, index) => {
               const isOpen = revealed.has(index);
               const isSelected = selectedIndex === index;
-              return <button key={prize.id} type="button" disabled={phase !== 'idle' || isOpen} onClick={() => openBox(index)} className={`mystery-gift-card ${isOpen ? 'is-revealed' : ''} ${isSelected ? 'is-selected' : ''} ${hinted.has(index) ? 'is-hinted' : ''}`} aria-label="Mở hộp quà bí ẩn">
+              return <button key={prize.id} type="button" disabled={phase !== 'idle' || isOpen} onClick={() => openBox(index)} className={`mystery-gift-card sway-pair-${Math.floor(index / 2)} ${isOpen ? 'is-revealed' : ''} ${isSelected ? 'is-selected' : ''} ${hinted.has(index) ? 'is-hinted' : ''}`} aria-label="Mở hộp quà bí ẩn">
                 <span className="mystery-gift-inner">
                   <span className="mystery-gift-front"><GiftBoxVisual /></span>
                   <span className="mystery-gift-back"><b>{prize.displayName}</b>{prize.message && <small>{prize.message}</small>}</span>
