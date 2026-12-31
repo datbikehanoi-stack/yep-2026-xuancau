@@ -275,27 +275,35 @@ function GuestForm({ initialFullName = '', initialPhone = '', onBack, onCreated,
     if (!fullName.trim() || savingGuest || selectedGuestCard !== null) { if (!fullName.trim()) setMessage('Vui lòng nhập họ và tên khách mời trước khi lật thẻ.'); return; }
     if (!isSupabaseConfigured) { setMessage('Chưa cấu hình Supabase.'); return; }
     setSelectedGuestCard(index); setSavingGuest(true); setMessage('');
+    let draftPayload: Record<string, unknown> | null = null;
     try {
-      const draftPayload: Record<string, unknown> = { full_name: fullName.trim(), department: department.trim() || 'Khách mời', phone: phone.trim(), is_checked_in: false, is_guest: true, eligible_for_prize: false, lucky_number: null, gift_received: false };
-      let inserted = await supabase.from('yep_participants').insert(draftPayload).select('*').single();
-      if (inserted.error && /gift_received/i.test(inserted.error.message || '')) { const fallbackPayload = { ...draftPayload }; delete fallbackPayload.gift_received; inserted = await supabase.from('yep_participants').insert(fallbackPayload).select('*').single(); }
+      const normalizedPhone = phone.trim();
+      draftPayload = { id: `guest_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, full_name: fullName.trim(), department: department.trim() || 'Khách mời', phone: normalizedPhone || null, is_checked_in: false, is_guest: true, eligible_for_prize: false, lucky_number: null, gift_received: false };
+      const inserted = await supabase.from('yep_participants').insert(draftPayload).select('*').single();
       if (inserted.error || !inserted.data) throw inserted.error || new Error('Không thể tạo khách mời.');
       let guest = inserted.data as Participant;
       if (photoBlob) {
-        const filePath = guest.id + '_' + Date.now() + '.jpg';
-        const { error: uploadError } = await supabase.storage.from('checkin-photos').upload(filePath, photoBlob, { upsert: true, contentType: 'image/jpeg' });
-        if (uploadError) throw uploadError;
-        const { data: publicData } = supabase.storage.from('checkin-photos').getPublicUrl(filePath);
-        const publicUrl = publicData.publicUrl;
-        const { error: photoError } = await supabase.from('yep_participants').update({ checkin_photo_url: publicUrl, avatar_url: publicUrl }).eq('id', guest.id);
-        if (photoError) throw photoError;
-        guest = { ...guest, checkin_photo_url: publicUrl, avatar_url: publicUrl };
+        try {
+          const filePath = guest.id + '_' + Date.now() + '.jpg';
+          const { error: uploadError } = await supabase.storage.from('checkin-photos').upload(filePath, photoBlob, { upsert: true, contentType: 'image/jpeg' });
+          if (uploadError) throw uploadError;
+          const { data: publicData } = supabase.storage.from('checkin-photos').getPublicUrl(filePath);
+          const publicUrl = publicData.publicUrl;
+          const { error: photoError } = await supabase.from('yep_participants').update({ checkin_photo_url: publicUrl, avatar_url: publicUrl }).eq('id', guest.id);
+          if (photoError) throw photoError;
+          guest = { ...guest, checkin_photo_url: publicUrl, avatar_url: publicUrl };
+        } catch (photoError) {
+          console.warn('Guest photo upload failed; continuing without photo:', photoError);
+          setMessage('Ảnh chưa tải được, nhưng bạn vẫn có thể tiếp tục check-in.');
+        }
       }
       const draft = { ...guest, is_guest: true, eligible_for_prize: false, is_checked_in: false, gift_received: false };
       await onGuestCard(draft, index);
     } catch (error) {
-      const text = error instanceof Error ? error.message : 'Không thể lưu khách mời.';
-      console.error(text, error);
+      const supabaseError = error as { message?: string; details?: string };
+      const detail = supabaseError?.message || supabaseError?.details || (error instanceof Error ? error.message : '');
+      const text = `Lỗi: Không thể lưu khách mời. (${detail})`;
+      console.error('Insert guest error:', error, draftPayload);
       setSelectedGuestCard(null);
       setMessage(text);
     } finally { setSavingGuest(false); }
