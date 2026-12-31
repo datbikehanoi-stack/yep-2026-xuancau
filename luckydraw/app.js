@@ -117,7 +117,8 @@ const avatar=(seed)=>{
  const url=c.toDataURL();cache.set(seed,url);return url
 };
 function node(tag,cls,text){let n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
-function buildCards(){const grid=$('cards');grid.replaceChildren();state.members.forEach(p=>{const card=node('article','card');card.id='card-'+p.id;card.style.setProperty('--glow',['#f4ae65','#60c8ea','#e69cc6','#a3b3ff','#8fd3b5'][p.seed%5]);card.title=p.name+(p.dept?' – '+p.dept:'');const img=node('img','avatar');img.src=avatar(p.seed);img.alt='';card.append(node('span','code',p.id),img,node('span','name',p.name),node('span','department',p.dept||'CBNV'));grid.append(card)});}
+function syncRosterLayout(){const grid=$('cards');if(!grid)return;const main=document.querySelector('main'),isFullscreen=document.fullscreenElement===main;if(!isFullscreen){grid.style.removeProperty('grid-template-columns');grid.style.removeProperty('gap');return}const count=Math.max(1,state.members.length),availableHeight=Math.max(1,(main?.clientHeight||window.innerHeight)-44),rows=Math.max(1,Math.floor(availableHeight/130)),cols=Math.min(count,Math.max(7,Math.ceil(count/rows)));grid.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;grid.style.gap='6px'}
+function buildCards(){const grid=$('cards');grid.replaceChildren();state.members.forEach(p=>{const card=node('article','card');card.id='card-'+p.id;card.style.setProperty('--glow',['#f4ae65','#60c8ea','#e69cc6','#a3b3ff','#8fd3b5'][p.seed%5]);card.title=p.name+(p.dept?' – '+p.dept:'');const img=node('img','avatar');img.src=avatar(p.seed);img.alt='';card.append(node('span','code',p.id),img,node('span','name',p.name),node('span','department',p.dept||'CBNV'));grid.append(card)});syncRosterLayout();}
  function render(){const left=remaining(),t=actualTier();$('poolText').textContent=state.members.filter(p=>p.is_checked_in===true&&p.eligible_for_prize!==false&&p.is_guest!==true).length+' thợ săn · '+Math.max(0,totalPrizeSlots()-state.wins.length)+' con mồi còn lại';$('demoNote').textContent=state.isDemo?'Danh sách minh họa · Cập nhật danh sách thực tế trước sự kiện':'Danh sách nội bộ · '+state.members.length+' CBNV';$('winnerCount').textContent=state.wins.length+'/'+totalPrizeSlots();$('prizeName').textContent=t?t.name.toUpperCase():'HOÀN THÀNH';$('prizeAmount').textContent=t?fmt(t.amount):totalPrizeSlots()+'/'+totalPrizeSlots()+' giải';$('remaining').textContent=t?(t.count-state.wins.filter(w=>w.tier===t.id).length)+' phần thưởng còn lại':'Đã trao toàn bộ giải thưởng';$('prizes').replaceChildren();tiers.forEach(tier=>{let e=node('div','prize'+(t?.id===tier.id?' current':''));e.append(node('strong','',tier.name),node('small','',state.wins.filter(w=>w.tier===tier.id).length+'/'+tier.count));$('prizes').append(e)});$('draw').disabled=running||!t||!left.length;$('draw').innerHTML=running?'ĐANG BỐC THĂM…':t&&left.length?'<span class="draw-star">✦</span> BỐC THĂM NGAY':'ĐÃ KẾT THÚC';$('live').innerHTML='<i></i> '+(running?'Đang bốc thăm':t&&left.length?'Sẵn sàng':'Hoàn thành');$('drawNote').textContent=running?'Hồi hộp chờ người may mắn…':!t?'Tất cả giải thưởng đã có chủ nhân.':!left.length?'Không còn thành viên đủ điều kiện.':'Mỗi thành viên có một cơ hội trúng thưởng.';document.querySelectorAll('.card').forEach(c=>{c.classList.toggle('won',state.wins.some(w=>'card-'+w.id===c.id))});const box=$('winners');box.replaceChildren();if(!state.wins.length){let e=node('div','empty');e.append(node('span','','✧'),node('p','','Chưa có người trúng thưởng'));box.append(e)}else orderedWins().forEach(w=>{let p=state.members.find(v=>v.id===w.id);if(!p)return;let row=node('div','winner-row'),img=node('img'),info=node('div','wr-info'),tr=tiers.find(t=>t.id===w.tier);img.alt='';img.src=avatar(p.seed);info.append(node('b','',p.name),node('small','',tr.name+' · '+fmt(tr.amount)));row.append(img,info,node('span','number',p.id));box.append(row)})}
 function rand(n){if(n<1)throw Error('empty');const max=4294967296,lim=max-max%n;let a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('visible'),2600)}
@@ -167,7 +168,8 @@ function setPrizeImage(container,src,alt){
   const isMainPrize=container.classList.contains('prize-display');
   const setMainPrizeTextVisible=visible=>{if(!isMainPrize)return;['prizeName','prizeAmount'].forEach(id=>{const text=$(id);if(text)text.style.display=visible?'':'none'})};
   let img=container.querySelector('img.prize-item-image'),fallback=container.querySelector('.prize-image-fallback');
-  if(!img){img=node('img','prize-item-image');img.alt=alt||'Hình ảnh giải thưởng';container.append(img)}
+  if(!img){img=node('img','prize-item-image');container.append(img)}
+  img.alt=alt||'Hình ảnh giải thưởng';
   if(!fallback){fallback=node('div','prize-image-fallback','Hình ảnh giải thưởng đang cập nhật');container.append(fallback)}
   const actionAnchor=container.querySelector('#continue');
   if(actionAnchor){container.insertBefore(img,actionAnchor);container.insertBefore(fallback,actionAnchor)}
@@ -176,10 +178,27 @@ function setPrizeImage(container,src,alt){
   if(src){setMainPrizeTextVisible(false);img.hidden=false;fallback.hidden=true;img.onload=()=>{setMainPrizeTextVisible(false);img.hidden=false;fallback.hidden=true};img.onerror=()=>{img.onerror=null;img.onload=null;setMainPrizeTextVisible(true);img.hidden=true;fallback.hidden=false};img.src=src}else{setMainPrizeTextVisible(true);img.hidden=true;fallback.hidden=false;img.removeAttribute('src')}
 }
 function syncPrizeUi(){
-  const t=actualTier();if(!t)return;
-  $('prizeName').textContent=String(t.name||'GIẢI THƯỞNG').toUpperCase();
-  $('prizeAmount').textContent=t.display_name||'Phần thưởng YEP 2026';
-  setPrizeImage(document.querySelector('.prize-display'),t.url_img,t.display_name);
+  const display=document.querySelector('.prize-display'),t=actualTier();
+  if(!display)return;
+  let badge=display.querySelector('.completion-badge');
+  if(!badge){badge=node('span','completion-badge');display.append(badge)}
+  if(!t){
+    $('prizeName').textContent='HOÀN THÀNH';
+    $('prizeAmount').textContent=totalPrizeSlots()+'/'+totalPrizeSlots()+' giải';
+    $('remaining').textContent='';
+    display.classList.add('is-complete');
+    badge.textContent='HOÀN THÀNH '+totalPrizeSlots()+'/'+totalPrizeSlots()+' giải';
+    badge.hidden=false;
+    ['prizeName','prizeAmount','remaining'].forEach(id=>{const el=$(id);if(el)el.style.display='none'});
+    setPrizeImage(display,'/banner-lucky-draw.png','Quà tặng may mắn YEP 2026');
+  }else{
+    display.classList.remove('is-complete');
+    badge.hidden=true;
+    $('prizeName').style.display='';$('prizeAmount').style.display='';$('remaining').style.display='';
+    $('prizeName').textContent=String(t.name||'GIẢI THƯỞNG').toUpperCase();
+    $('prizeAmount').textContent=t.display_name||'Phần thưởng YEP 2026';
+    setPrizeImage(display,t.url_img,t.display_name);
+  }
   document.querySelectorAll('#prizes .prize strong').forEach((el,i)=>{if(tiers[i])el.textContent=shortPrizeLabel(tiers[i].name)});
 }
 function enhanceLuckyDraw(){
@@ -266,7 +285,7 @@ function parse(){return $('names').value.split(/\r?\n/).map(x=>x.trim()).filter(
 $('manage').onclick=openSettings;$('closeSettings').onclick=$('cancel').onclick=()=>$('settings').close();$('names').oninput=()=>$('settingsCount').textContent=parse().length+' thành viên';$('sample').onclick=()=>{$('names').value=demo().map(p=>p.name+' | '+p.dept).join('\n');$('settingsCount').textContent='60 thành viên'};$('save').onclick=()=>{const list=parse();if(!list.length||list.length>120){toast('Vui lòng nhập từ 1 đến 120 thành viên.');return}const apply=()=>{state={members:list,wins:[],isDemo:list.every((p,i)=>p.name===demo()[i]?.name)};saveState();buildCards();render();$('settings').close();toast('Đã cập nhật '+list.length+' thành viên')};if(state.wins.length)ask('Thay danh sách?','Kết quả bốc thăm hiện tại sẽ bị xóa.',apply);else apply()};
 $('draw').onclick=draw;$('continue').onclick=()=>$('celebration').close();$('celebration').addEventListener('cancel',e=>e.preventDefault());$('confirmCancel').onclick=()=>$('confirm').close();$('confirmYes').onclick=()=>{$('confirm').close();confirmAction?.();confirmAction=null};$('reset').onclick=()=>{if(running)return toast('Vui lòng chờ bốc thăm xong.');if(!state.wins.length)return toast('Chưa có kết quả để đặt lại.');ask('Đặt lại kết quả?','Tất cả người trúng sẽ được đưa trở lại danh sách bốc thăm.',()=>{state.wins=[];saveState();render();toast('Đã đặt lại kết quả')})};
 $('export').onclick=()=>{if(!state.wins.length)return toast('Chưa có người trúng thưởng.');function csv(v){let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}const rows=[['Mã','Họ tên','Bộ phận','Giải thưởng','Giá trị (VND)','Thời gian'],...state.wins.map(w=>{let p=state.members.find(x=>x.id===w.id),t=tiers.find(x=>x.id===w.tier);return[w.id,p.name,p.dept,t.name,t.amount,new Date(w.time).toLocaleString('vi-VN')]})];const data='\uFEFF'+rows.map(r=>r.map(csv).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Lucky-Draw-YEP-2026-Xuan-Cau.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Đã xuất kết quả')};
-$('screen').onclick=async()=>{try{const target=document.querySelector('main');if(!document.fullscreenElement)await target.requestFullscreen();else await document.exitFullscreen()}catch{toast('Trình duyệt không hỗ trợ toàn màn hình.')}};document.addEventListener('fullscreenchange',()=>{$('screen').innerHTML=document.fullscreenElement?'⛶ <span>Thoát toàn màn hình</span>':'⛶ <span>Toàn màn hình</span>'});document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!document.querySelector('dialog[open]')&&!['BUTTON','INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();draw()}});buildCards();render()
+$('screen').onclick=async()=>{try{const target=document.querySelector('main');if(!document.fullscreenElement)await target.requestFullscreen();else await document.exitFullscreen()}catch{toast('Trình duyệt không hỗ trợ toàn màn hình.')}};document.addEventListener('fullscreenchange',()=>{$('screen').innerHTML=document.fullscreenElement?'⛶ <span>Thoát toàn màn hình</span>':'⛶ <span>Toàn màn hình</span>';syncRosterLayout()});window.addEventListener('resize',syncRosterLayout);document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!document.querySelector('dialog[open]')&&!['BUTTON','INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();draw()}});buildCards();render()
 document.querySelectorAll('.brand img').forEach((image)=>{if(!image.closest('a')){const link=document.createElement('a');link.href='/';link.className='brand-home-link';link.setAttribute('aria-label','Trang chủ Xuân Cầu YEP');image.parentElement?.insertBefore(link,image);link.append(image)}});
 const ADMIN_PIN='270118',PIN_SESSION_KEY='yep_ld_unlocked';let luckyDrawUnlocked=sessionStorage.getItem(PIN_SESSION_KEY)==='true';
 const pinMarkup='<div id="pinGate" class="pin-gate" role="dialog" aria-modal="true" aria-labelledby="pinGateTitle"><div class="pin-card"><img src="/logo.png" alt="Xuân Cầu" class="pin-logo"><h2 id="pinGateTitle">KHU VỰC BAN TỔ CHỨC</h2><p>Vui lòng nhập mã PIN để mở khóa vòng quay Lucky Draw</p><form id="pinForm"><input id="pinInput" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="Nhập mã PIN" aria-label="Mã PIN" maxlength="12"><button type="submit" class="pin-submit">Mở khóa</button></form><div id="pinError" class="pin-error" role="alert" aria-live="polite"></div><div class="pin-links"><a href="/checkin">← Quay về Check-in</a><a href="/">Trang chủ</a></div></div></div>';
