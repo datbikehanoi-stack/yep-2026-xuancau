@@ -49,7 +49,8 @@ const fmt=n=>n.toLocaleString('vi-VN')+'đ', pad=n=>String(n).padStart(3,'0'), d
 let state={members:demo(),wins:[],isDemo:true};try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.members)&&x.members.length&&Array.isArray(x.wins))state=x}catch{}let running=false,isLoading=false,confirmAction=null,cache=new Map(),realtimeChannel=null,lastWinner=null,rerollExcluded=new Set();
 const saveState=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{toast('Không lưu được trên trình duyệt. Hãy xuất kết quả.');return false}};
 const totalPrizeSlots=()=>tiers.reduce((sum,t)=>sum+Number(t.count||0),0);
-const orderedWins=()=>state.wins.slice().sort((a,b)=>new Date(b.won_at||b.updated_at||b.time||0).getTime()-new Date(a.won_at||a.updated_at||a.time||0).getTime());
+const tierRank=tierId=>{const index=tiers.findIndex(t=>t.id===tierId);return index<0?0:tiers.length-index};
+const orderedWins=()=>state.wins.map((win,index)=>({...win,__index:index})).sort((a,b)=>{const aTime=Date.parse(a.won_at||a.updated_at||''),bTime=Date.parse(b.won_at||b.updated_at||'');if(Number.isFinite(aTime)&&Number.isFinite(bTime)&&aTime!==bTime)return bTime-aTime;const rankDiff=tierRank(b.tier)-tierRank(a.tier);return rankDiff||((b.won_order??-1)-(a.won_order??-1))||a.__index-b.__index}).map(({__index,...win})=>win);
 state.wins=state.wins.map(w=>({...w,tier:tiers.some(t=>t.id===w.tier)?w.tier:tiers[0]?.id}));
 const actualTier=()=>tiers.find(t=>state.wins.filter(w=>w.tier===t.id).length<t.count);
 const remaining=()=>state.members.filter(p=>!p.has_won&&!state.wins.some(w=>w.id===p.id)&&p.is_checked_in===true&&p.eligible_for_prize!==false&&p.is_guest!==true);
@@ -254,7 +255,7 @@ function draw(){
     stopBgm(true);resetWinAudio();
     last?.classList.remove('active');
     const selected=$('card-'+winner.id);lastWinner=winner;
-    const wonAt=new Date().toISOString();state.wins.push({id:winner.id,tier:t.id,time:wonAt,won_at:wonAt,won_prize:t.name});
+    const wonAt=new Date().toISOString();state.wins.unshift({id:winner.id,tier:t.id,time:wonAt,won_at:wonAt,won_order:Date.now(),won_prize:t.name});
     persistWinner(winner,t);
     saveState();
     selected?.classList.add('winner-reveal');
