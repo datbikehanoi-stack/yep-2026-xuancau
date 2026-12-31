@@ -209,8 +209,8 @@ main header > span { display:none; }
 .mystery-replay-button { flex: 0 0 auto; border: 1px solid rgba(162,44,60,.25); border-radius: 999px; background: #fff8ed; padding: 9px 13px; color: #a22c3c; font-size: 12px; font-weight: 900; cursor: pointer; }
 .mystery-replay-button:hover { background: #ff671d; color: white; }
 .mystery-load-note { margin: 12px 0 0; color: #a22c3c; font-size: 11px; }
-.mystery-gift-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
-.mystery-gift-card { height: 178px; min-width: 0; border: 0; border-radius: 16px; background: transparent; perspective: 950px; cursor: pointer; }
+.mystery-gift-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.mystery-gift-card { height: 220px; min-width: 0; border: 0; border-radius: 16px; background: transparent; perspective: 950px; cursor: pointer; }
 .mystery-gift-card:disabled { cursor: default; }
 .mystery-gift-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
 .mystery-gift-card:not(:disabled):not(.is-selected):not(.is-revealed) .mystery-gift-inner { animation: mystery-gift-sway 6s ease-in-out infinite; transform-origin: 50% 72%; }
@@ -224,9 +224,10 @@ main header > span { display:none; }
 .mystery-gift-front { padding: 10px; background: linear-gradient(145deg, #351020, #140911); box-shadow: 0 10px 24px rgba(16,2,10,.32), inset 0 0 0 1px rgba(255,212,134,.12); }
 .mystery-lucky-card-front { border: 1px solid rgba(255,212,134,.72); color: #fffdf7; gap: 8px; text-align: center; }
 .mystery-lucky-card-front::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(255,212,134,.28); border-radius: 12px; background: radial-gradient(circle at 50% 38%, rgba(255,103,29,.2), transparent 40%); }
+.mystery-card-favicon { position: relative; width: 40px; height: 40px; object-fit: contain; border-radius: 8px; opacity: .9; }
 .mystery-card-symbol { position: relative; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgba(255,212,134,.7); border-radius: 50%; color: #ffd486; font-size: 25px; text-shadow: 0 0 18px rgba(255,212,134,.9); }
 .mystery-lucky-card-front b, .mystery-lucky-card-front small { position: relative; }
-.mystery-lucky-card-front b { color: #ffd486; font-size: 13px; letter-spacing: .08em; line-height: 1.1; }
+.mystery-lucky-card-front b { color: #ffd486; font-size: 18px; font-weight: 800; letter-spacing: .12em; line-height: 1.1; }
 .mystery-lucky-card-front small { color: rgba(255,253,247,.58); font-size: 9px; letter-spacing: .2em; }
 .mystery-gift-back { flex-direction: column; gap: 8px; transform: rotateY(180deg) translateZ(0); background: linear-gradient(145deg, #9d2f42, #541321); padding: 12px; color: #fffdf7; text-align: center; }
 .mystery-gift-card.is-revealed .mystery-gift-back { display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 1; visibility: visible; transform: none !important; backface-visibility: visible; -webkit-backface-visibility: visible; border: 2px solid rgba(255,103,29,.7); background: linear-gradient(145deg, #9d2f42, #541321); }
@@ -237,8 +238,8 @@ main header > span { display:none; }
 .mystery-prize-image { display: block; width: 80px; height: 80px; flex: 0 0 auto; object-fit: contain; border: 1px solid rgba(255,255,255,.72); border-radius: 12px; background: rgba(255,255,255,.98); padding: 6px; margin-bottom: 6px; box-shadow: 0 8px 18px rgba(28,3,10,.28); }
 .mystery-prize-image-large { width: 180px; height: 180px; padding: 10px; }
 @media (max-width: 639px) { .mystery-prize-image { width: 80px; height: 80px; padding: 6px; } .mystery-prize-image-large { width: 150px; height: 150px; } }
-@media (min-width: 640px) { .mystery-prize-image { width: 96px; height: 96px; } .mystery-prize-image-large { width: 210px; height: 210px; } }
-@media (min-width: 768px) { .mystery-gift-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; } .mystery-gift-card { height: 220px; } }
+@media (min-width: 640px) { .mystery-prize-image { width: 96px; height: 96px; } .mystery-prize-image-large { width: 210px; height: 210px; } .mystery-gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } .mystery-gift-card { height: 260px; } .mystery-card-favicon { width: 48px; height: 48px; } .mystery-lucky-card-front b { font-size: 20px; } }
+@media (min-width: 768px) { .mystery-gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .mystery-gift-card { height: 290px; } }
 .mystery-reveal-fallback-icon { display: grid; width: 42px; height: 42px; place-items: center; margin-bottom: 4px; border-radius: 50%; background: rgba(255,212,134,.18); color: #ffd486; font-size: 26px; }
 .mystery-reveal-fallback-icon.is-large { width: 78px; height: 78px; font-size: 48px; }
 .mystery-gift-image { width: min(112px, 88%); height: min(112px, 88%); object-fit: contain; filter: drop-shadow(0 12px 9px rgba(83,27,38,.2)); transform: scale(1.05); }
@@ -290,14 +291,20 @@ main header > span { display:none; }
   .mystery-game-card { padding: 16px 12px 18px; }
   .mystery-game-heading h2 { font-size: 27px; }
   .mystery-replay-button { padding: 8px 10px; font-size: 11px; }
-  .mystery-gift-grid { gap: 8px; margin-top: 16px; }
-  .mystery-gift-card { height: 136px; }
+  .mystery-gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .mystery-gift-card { height: 220px; }
   .mystery-gift-front { padding: 8px; }
   .mystery-gift-image { width: min(96px, 88%); height: min(96px, 88%); }
   .mystery-gift-fallback { transform: scale(.92); }
   .mystery-gift-back { padding: 7px; }
   .mystery-gift-back b { font-size: 11px; }
   .mystery-gift-back small { font-size: 9px; }
+}
+@media (min-width: 640px) and (max-width: 767px) {
+  .mystery-gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .mystery-gift-card { height: 260px; }
+  .mystery-card-favicon { width: 48px; height: 48px; }
+  .mystery-lucky-card-front b { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mystery-page *, .mystery-page *::before, .mystery-page *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }

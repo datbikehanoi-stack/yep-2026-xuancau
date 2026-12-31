@@ -5,7 +5,8 @@ const CACHE_KEY = 'yep_minigame_prizes_v3';
 const OPENING_MS = 2000;
 const REVEAL_GAP_MS = 950;
 const HINT_BEFORE_REVEAL_MS = 350;
-const luckyCardLabels = ['TÀI LỘC', 'PHÚ QUÝ', 'THỊNH VƯỢNG', 'BỨT PHÁ', 'MAY MẮN', 'VIÊN MÃN'];
+const CARD_COUNT = 8;
+const luckyCardLabels = ['TÀI LỘC', 'PHÚ QUÝ', 'THỊNH VƯỢNG', 'BỨT PHÁ', 'MAY MẮN', 'VIÊN MÃN', 'AN KHANG', 'VẠN SỰ'];
 
 const fallbackMessages = [
   'Chúc bạn một năm mới rực rỡ, nhiều niềm vui!',
@@ -112,11 +113,11 @@ function withBoxMessage(prize) {
   return { ...prize, message: messages.length ? messages[Math.floor(Math.random() * messages.length)] : prize.description };
 }
 
-function completeSixPrizes(values) {
-  const result = [...values];
+function completeEightPrizes(values) {
+  const result = [...values].slice(0, CARD_COUNT);
   const counts = result.reduce((map, prize) => map.set(prize.displayName, (map.get(prize.displayName) || 0) + 1), new Map());
   for (const fallback of fallbackPrizes) {
-    if (result.length >= 6) break;
+    if (result.length >= CARD_COUNT) break;
     const currentCount = counts.get(fallback.displayName) || 0;
     const fallbackCount = fallbackPrizes.filter((prize) => prize.displayName === fallback.displayName).length;
     if (currentCount < fallbackCount) {
@@ -124,7 +125,11 @@ function completeSixPrizes(values) {
       counts.set(fallback.displayName, currentCount + 1);
     }
   }
-  return result.slice(0, 6);
+  const messagePrize = fallbackPrizes.find((prize) => isMessagePrize(prize));
+  while (result.length < CARD_COUNT) {
+    result.push({ ...messagePrize, id: `decorative-message-${result.length}`, isEnabled: false, winRate: 0 });
+  }
+  return result.slice(0, CARD_COUNT);
 }
 
 
@@ -175,7 +180,7 @@ export default function MysteryGiftGameCore() {
   const [prizes, setPrizes] = useState(cached || fallbackPrizes);
   const [loading, setLoading] = useState(!cached);
   const [loadError, setLoadError] = useState('');
-  const [boxes, setBoxes] = useState(() => completeSixPrizes(cached || fallbackPrizes).map(withBoxMessage));
+  const [boxes, setBoxes] = useState(() => completeEightPrizes(cached || fallbackPrizes).map(withBoxMessage));
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [phase, setPhase] = useState('idle');
   const [revealed, setRevealed] = useState(() => new Set());
@@ -211,7 +216,7 @@ export default function MysteryGiftGameCore() {
     try {
       const { data, error } = await supabase.from('yep_minigame_prizes').select('id, name, description, image_url, is_enabled, win_rate, cta_label, cta_url, messages').order('id', { ascending: true });
       if (error) throw error;
-      const fresh = completeSixPrizes((data || []).map(mapPrize));
+      const fresh = completeEightPrizes((data || []).map(mapPrize));
       if (fresh.length) {
         setPrizes(fresh);
         setBoxes(fresh.map(withBoxMessage));
@@ -287,9 +292,13 @@ export default function MysteryGiftGameCore() {
       const prize = pickWeighted(eligiblePrizes);
       const messages = isMessagePrize(prize) ? (prize.messages.length ? prize.messages : fallbackMessages) : prize.messages;
       const message = messages.length ? messages[Math.floor(Math.random() * messages.length)] : '';
-      const remainingPrizes = shuffle(prizes.filter((candidate) => candidate.id !== prize.id)).slice(0, 5);
+      const remainingPrizes = shuffle(prizes.filter((candidate) => candidate.id !== prize.id));
+      const messageFallback = fallbackPrizes.find((candidate) => isMessagePrize(candidate));
+      while (remainingPrizes.length < CARD_COUNT - 1) {
+        remainingPrizes.push({ ...messageFallback, id: `decorative-message-${Date.now()}-${remainingPrizes.length}`, isEnabled: false, winRate: 0 });
+      }
       const nextBoxes = [];
-      for (let boxIndex = 0; boxIndex < 6; boxIndex += 1) {
+      for (let boxIndex = 0; boxIndex < CARD_COUNT; boxIndex += 1) {
         nextBoxes[boxIndex] = boxIndex === index ? { ...prize, message } : withBoxMessage(remainingPrizes.shift() || prize);
       }
       setBoxes(nextBoxes);
@@ -309,7 +318,7 @@ export default function MysteryGiftGameCore() {
     setResult(null);
     setShowPopup(false);
     setCountdown(10);
-    setBoxes(prizes.map(withBoxMessage));
+    setBoxes(completeEightPrizes(prizes).map(withBoxMessage));
   };
 
   return <main className="mystery-page">
@@ -336,7 +345,7 @@ export default function MysteryGiftGameCore() {
               const boxMessage = prize.message || prize.description;
               return <button key={`${prize.id}-${index}`} type="button" disabled={phase !== 'idle' || isOpen} onClick={() => openBox(index)} className={`mystery-gift-card sway-pair-${Math.floor(index / 2)} ${isOpen ? 'is-revealed' : ''} ${isSelected ? 'is-selected' : ''} ${hinted.has(index) ? 'is-hinted' : ''}`} aria-label={`Lật thẻ bài ${luckyCardLabels[index]}`}>
                 <span className="mystery-gift-inner">
-                  {!isOpen ? <span className="mystery-gift-front mystery-lucky-card-front"><span className="mystery-card-symbol">✦</span><b>{luckyCardLabels[index]}</b><small>XC · 2026</small></span> : <span className="mystery-gift-back mystery-gift-revealed">
+                  {!isOpen ? <span className="mystery-gift-front mystery-lucky-card-front"><img src="/favicon.png" alt="" className="mystery-card-favicon" /><span className="mystery-card-symbol">✦</span><b>{luckyCardLabels[index]}</b></span> : <span className="mystery-gift-back mystery-gift-revealed">
                     <PrizeRevealVisual prize={prize} />
                     <b>{prize.name || prize.displayName}</b>
                     {boxMessage && <small>{boxMessage}</small>}
