@@ -115,7 +115,8 @@ function shuffle(values) {
 function withBoxMessage(prize) {
   const isMessage = isMessagePrize(prize);
   const messages = isMessage ? (prize.messages.length ? prize.messages : fallbackMessages) : [];
-  return { ...prize, message: messages.length ? messages[Math.floor(Math.random() * messages.length)] : prize.description };
+  const displayMessage = messages.length ? messages[Math.floor(Math.random() * messages.length)] : '';
+  return { ...prize, displayMessage, message: displayMessage };
 }
 
 function completeEightPrizes(values) {
@@ -146,13 +147,15 @@ function PrizeRevealVisual({ prize, large = false, message = '' }) {
     return <span className={`mystery-message-card ${large ? 'is-large' : ''}`}>
       <span className="mystery-message-card-icon" aria-hidden="true">✉</span>
       <strong>THÔNG ĐIỆP</strong>
-      {!large && (message || prize?.message) && <small>{message || prize.message}</small>}
+      {!large && (message || prize?.displayMessage || prize?.message) && <small>{message || prize.displayMessage || prize.message}</small>}
     </span>;
   }
   if (imageUrl && !imageFailed) {
-    return <img src={imageUrl} alt={prize.name} className={`${large ? 'mystery-prize-image-large' : 'mystery-prize-image'} object-contain rounded-lg bg-white/95 p-1 mb-1.5`} loading="lazy" onError={() => setImageFailed(true)} />;
+    return <span className={`mystery-prize-frame ${large ? 'is-large' : ''}`}>
+      <img src={imageUrl} alt={prize.name} className="mystery-prize-image" loading="lazy" onError={() => setImageFailed(true)} />
+    </span>;
   }
-  return <span className={`mystery-reveal-fallback-icon ${large ? 'is-large' : ''}`} aria-hidden="true">{isMessage ? '✉' : '🎁'}</span>;
+  return <span className={`mystery-prize-frame ${large ? 'is-large' : ''}`}><span className={`mystery-reveal-fallback-icon ${large ? 'is-large' : ''}`} aria-hidden="true">🎁</span></span>;
 }
 
 function GalaScene() {
@@ -302,8 +305,7 @@ export default function MysteryGiftGameCore() {
     }
     later(() => {
       const prize = pickWeighted(eligiblePrizes);
-      const messages = isMessagePrize(prize) ? (prize.messages.length ? prize.messages : fallbackMessages) : prize.messages;
-      const message = messages.length ? messages[Math.floor(Math.random() * messages.length)] : '';
+      const selectedPrize = withBoxMessage(prize);
       const remainingPrizes = shuffle(prizes.filter((candidate) => candidate.id !== prize.id));
       const messageFallback = fallbackPrizes.find((candidate) => isMessagePrize(candidate));
       while (remainingPrizes.length < CARD_COUNT - 1) {
@@ -311,10 +313,10 @@ export default function MysteryGiftGameCore() {
       }
       const nextBoxes = [];
       for (let boxIndex = 0; boxIndex < CARD_COUNT; boxIndex += 1) {
-        nextBoxes[boxIndex] = boxIndex === index ? { ...prize, message } : withBoxMessage(remainingPrizes.shift() || prize);
+        nextBoxes[boxIndex] = boxIndex === index ? selectedPrize : withBoxMessage(remainingPrizes.shift() || prize);
       }
       setBoxes(nextBoxes);
-      setResult({ ...prize, message });
+      setResult(selectedPrize);
       setRevealed((current) => new Set(current).add(index));
       setPhase('revealed');
       later(() => setShowPopup(true), 280);
@@ -354,12 +356,12 @@ export default function MysteryGiftGameCore() {
               const isOpen = revealed.has(index);
               const isSelected = selectedIndex === index;
               const isMessage = isMessagePrize(prize);
-              const boxMessage = prize.message || (prize.description && prize.description !== prize.name ? prize.description : '');
+              const boxMessage = prize.displayMessage || prize.message || '';
               return <button key={`${prize.id}-${index}`} type="button" disabled={phase !== 'idle' || isOpen} onClick={() => openBox(index)} className={`mystery-gift-card ${isOpen ? 'is-revealed' : ''} ${phase === 'revealed' && !isOpen ? 'is-dimmed' : ''} ${isSelected ? 'is-selected' : ''} ${isOpen && isMajorPrize(prize) ? 'is-major-prize' : ''} ${hinted.has(index) ? 'is-hinted' : ''}`} aria-label={`Lật thẻ bài ${luckyCardLabels[index]}`}>
                 <span className="mystery-gift-inner">
                   {!isOpen ? <span className="mystery-gift-front mystery-lucky-card-front flex flex-col items-center justify-center text-center gap-3 sm:gap-4 w-full h-full p-4"><img src="/favicon.png" alt="Xuân Cầu" className="mystery-card-favicon w-14 h-14 sm:w-16 sm:h-16 object-contain mx-auto" /><span className="mystery-card-symbol mx-auto">✦</span><b className="text-center text-lg sm:text-xl md:text-2xl font-bold tracking-wider leading-tight">{luckyCardLabels[index]}</b></span> : <span className="mystery-gift-back mystery-gift-revealed">
                     <PrizeRevealVisual prize={prize} message={boxMessage} />
-                    {!isMessage && <b>{prize.name || prize.displayName}</b>}
+                    {!isMessage && <b className="mystery-prize-name">{prize.name || prize.displayName}</b>}
                     {!isMessage && boxMessage && <small>{boxMessage}</small>}
                     {isSelected && <em className="mystery-received-badge">Bạn đã nhận</em>}
                   </span>}
