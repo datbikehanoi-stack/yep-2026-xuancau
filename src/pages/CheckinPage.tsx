@@ -277,8 +277,10 @@ function GuestForm({ initialFullName = '', initialPhone = '', onBack, onCreated,
     setSelectedGuestCard(index); setSavingGuest(true); setMessage('');
     let draftPayload: Record<string, unknown> | null = null;
     try {
+      const guestName = fullName.trim();
+      if (!guestName) throw new Error('Vui lòng nhập họ và tên khách mời.');
       const normalizedPhone = phone.trim();
-      draftPayload = { id: `guest_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, full_name: fullName.trim(), department: department.trim() || 'Khách mời', phone: normalizedPhone || null, is_checked_in: false, is_guest: true, eligible_for_prize: false, lucky_number: null, gift_received: false };
+      draftPayload = { id: `guest_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, full_name: guestName, display_name: guestName, department: department.trim() || 'Khách mời', phone: normalizedPhone || null, is_checked_in: false, is_guest: true, eligible_for_prize: false, lucky_number: null, gift_received: false };
       const inserted = await supabase.from('yep_participants').insert(draftPayload).select('*').single();
       if (inserted.error || !inserted.data) throw inserted.error || new Error('Không thể tạo khách mời.');
       let guest = inserted.data as Participant;
