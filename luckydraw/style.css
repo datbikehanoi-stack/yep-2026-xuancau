@@ -78,3 +78,17 @@ main:fullscreen .card.won:after,main:-webkit-full-screen .card.won:after{top:6px
 }
 main:fullscreen .cards,main:-webkit-full-screen .cards{grid-template-columns:repeat(8,minmax(0,1fr))}
 main:fullscreen .card .avatar,main:-webkit-full-screen .card .avatar{width:calc(100% - 10px);height:calc(100% - 20px);min-height:0;object-fit:contain;object-position:center bottom;transform:none;margin:0 auto}
+
+/* Final override: polish.css is loaded after this file, so protect the roster layout. */
+@media(min-width:821px){
+  .cards{grid-template-columns:repeat(8,minmax(0,1fr)) !important;gap:8px !important}
+  .card .avatar{width:100% !important;height:auto !important;max-height:calc(100% - 20px) !important;min-height:0 !important;aspect-ratio:1 / 1 !important;object-fit:contain !important;object-position:center center !important;transform:none !important;flex:0 0 auto !important;margin:0 auto !important}
+}
+main:fullscreen .cards,main:-webkit-full-screen .cards{grid-template-columns:repeat(8,minmax(0,1fr)) !important;gap:8px !important}
+main:fullscreen .card .avatar,main:-webkit-full-screen .card .avatar{width:100% !important;height:auto !important;max-height:calc(100% - 20px) !important;min-height:0 !important;aspect-ratio:1 / 1 !important;object-fit:contain !important;object-position:center center !important;transform:none !important;flex:0 0 auto !important;margin:0 auto !important}
+
+/* Fullscreen presentation: show only the roster and place the draw action in the center. */
+main:fullscreen,main:-webkit-full-screen{display:block !important;position:relative !important;overflow:hidden !important}
+main:fullscreen>.control,main:-webkit-full-screen>.control{display:none !important}
+main:fullscreen>.roster,main:-webkit-full-screen>.roster{display:flex !important;width:100% !important;height:100% !important;min-height:0 !important;grid-column:auto !important}
+main:fullscreen>#draw,main:-webkit-full-screen>#draw{display:flex !important;position:absolute !important;left:50% !important;bottom:24px !important;z-index:50 !important;width:min(360px,38vw) !important;justify-content:center !important;transform:translateX(-50%) !important;box-shadow:0 10px 34px rgba(0,0,0,.45),0 0 24px rgba(255,180,80,.28) !important}

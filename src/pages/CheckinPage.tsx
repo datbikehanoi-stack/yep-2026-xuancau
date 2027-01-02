@@ -75,6 +75,7 @@ export function CheckinPage() {
   useEffect(() => {
     const header = document.querySelector('main header');
     if (header && !header.querySelector('[data-yep-site-nav]')) {
+      header.classList.add('yep-gala-header');
       const brand = header.querySelector(':scope > div');
       if (brand) {
         const logoLink = document.createElement('a');
@@ -84,15 +85,17 @@ export function CheckinPage() {
         logoLink.innerHTML = '<img src="/logo.png" alt="Xuân Cầu" class="h-10 w-auto object-contain md:h-11">';
         brand.replaceWith(logoLink);
       }
-      const nav = document.createElement('nav');
-      nav.dataset.yepSiteNav = 'true';
-      nav.className = 'yep-site-nav';
-      nav.innerHTML = '<a href="/">← Trang chủ</a>';
+      const title = document.createElement('div');
+      title.dataset.yepSiteNav = 'true';
+      title.className = 'yep-gala-header-title';
+      title.innerHTML = '<strong>YEAR END PARTY 2026</strong><span>ENJOY THE SHOW</span>';
       const luckyLink = document.createElement('a');
       luckyLink.href = '/luckydraw/';
       luckyLink.className = 'yep-site-nav-lucky';
-      luckyLink.textContent = '🎁 Lucky Draw';
-      header.prepend(nav);
+      luckyLink.title = 'Lucky Draw';
+      luckyLink.setAttribute('aria-label', 'Lucky Draw');
+      luckyLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.8 2.8M15.2 15.2 18 18M18 6l-2.8 2.8M8.8 15.2 6 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+      header.prepend(title);
       header.append(luckyLink);
     }
     const sections = Array.from(document.querySelectorAll('main section'));
@@ -108,6 +111,26 @@ export function CheckinPage() {
     const timer = window.setTimeout(async () => { const term = query.trim(); const { data } = await supabase.from('yep_participants').select('*').or(`full_name.ilike.%${term}%,phone.ilike.%${term}%`).limit(6); setResults((data as Participant[] | null) ?? []); }, 250);
     return () => window.clearTimeout(timer);
   }, [query, canSearch, lockedId]);
+
+  useEffect(() => {
+    if (!showResults || !query || results.length === 0) return;
+    const input = document.querySelector<HTMLInputElement>('input[placeholder="VD: 0901 234 567"]');
+    const dropdown = input?.parentElement?.nextElementSibling;
+    if (!(dropdown instanceof HTMLElement)) return;
+    Array.from(dropdown.querySelectorAll<HTMLButtonElement>('button')).forEach((row, index) => {
+      const item = results[index] as (Participant & { checked_in?: boolean }) | undefined;
+      const isCheckedIn = item && (item.lucky_number != null || item.checked_in === true || item.is_checked_in === true);
+      if (!isCheckedIn || row.querySelector('[data-checked-in-badge]')) return;
+      row.classList.add('gap-3');
+      row.querySelector('span.min-w-0')?.classList.add('flex-1');
+      const badge = document.createElement('span');
+      badge.dataset.checkedInBadge = 'true';
+      badge.className = 'ml-auto inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600';
+      badge.title = 'Đã check-in';
+      badge.textContent = '✓';
+      row.appendChild(badge);
+    });
+  }, [showResults, query, results]);
 
   useEffect(() => {
     if (!revealReady || selectedCard === null) return;

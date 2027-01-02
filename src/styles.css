@@ -64,7 +64,7 @@ button, input { font: inherit; }
 .suspense-card:not(.reveal-complete) { animation: suspense-pulse .72s ease-in-out infinite alternate; }
 @keyframes suspense-pulse { from { transform: scale(.98) rotate(-1deg); filter: drop-shadow(0 0 12px rgba(255,103,29,.25)); } to { transform: scale(1.03) rotate(1deg); filter: drop-shadow(0 0 34px rgba(255,103,29,.75)); } }
 .marquee-wrap { isolation: isolate; overflow: hidden; width: 100%; position: relative; border-radius: 9999px; mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent); }
-.marquee-track { display: flex; width: max-content; white-space: nowrap; animation: marquee-scroll 52s linear infinite; animation-iteration-count: infinite; }
+.marquee-track { display: flex; width: max-content; white-space: nowrap; animation: marquee-scroll 104s linear infinite; animation-iteration-count: infinite; }
 .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
 @keyframes marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .lucky-ball { display: inline-grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 9999px; border: 2px solid rgba(255,255,255,.8); background: radial-gradient(circle at 30% 25%, #ffb38a 0 7%, #ff671d 30%, #bd2f08 78%, #6e1806 100%); box-shadow: 0 8px 16px rgba(0,0,0,.25), inset -4px -5px 8px rgba(80,10,0,.35), inset 3px 3px 7px rgba(255,255,255,.45); color: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; font-weight: 900; letter-spacing: .18em; text-indent: .18em; }
@@ -93,6 +93,16 @@ button, input { font: inherit; }
 .yep-site-nav-lucky { color:#fff; text-decoration:none; white-space:nowrap; border:1px solid #ff9a58; border-radius:999px; padding:.5rem .8rem; font-size:.68rem; font-weight:900; background:#ff671d; box-shadow:0 0 18px rgba(255,103,29,.28); transition:filter .2s, transform .2s; }
 .yep-site-nav-lucky:hover { filter:brightness(1.1); transform:translateY(-1px); }
 main header > span { display:none; }
+.yep-gala-header { position: relative; min-height: 3.5rem; padding: .55rem .7rem .7rem; border-bottom: 1px solid rgba(207,166,98,.42); border-radius: 1rem; background: linear-gradient(110deg, #1f0b16 0%, #141022 52%, #0d111c 100%); box-shadow: 0 10px 28px rgba(4,3,10,.24), inset 0 -1px 0 rgba(243,223,182,.08); }
+.yep-gala-header::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(circle at 18% 35%, rgba(247,208,138,.14), transparent 18%), radial-gradient(circle at 78% 20%, rgba(255,103,29,.1), transparent 17%); opacity: .8; }
+.yep-gala-header > a:first-of-type { position: relative; z-index: 1; }
+.yep-gala-header-title { position: absolute; z-index: 1; left: 50%; top: 50%; display: flex; transform: translate(-50%,-50%); flex-direction: column; align-items: center; white-space: nowrap; text-align: center; }
+.yep-gala-header-title strong { background: linear-gradient(100deg,#fffdf7,#f3dfb6 48%,#cfa662); -webkit-background-clip: text; background-clip: text; color: transparent; font-family: Cinzel, Georgia, serif; font-size: clamp(.78rem, 1.7vw, 1.2rem); font-weight: 800; letter-spacing: .1em; text-shadow: 0 0 18px rgba(243,223,182,.2); animation: yep-header-shimmer 5s ease-in-out infinite; }
+.yep-gala-header-title span { margin-top: .15rem; color: rgba(243,223,182,.85); font-size: clamp(.52rem, 1.1vw, .72rem); font-weight: 800; letter-spacing: .25em; text-transform: uppercase; }
+.yep-gala-header .yep-site-nav-lucky { position: relative; z-index: 1; display: inline-flex; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; margin-left: auto; padding: 0; border: 1px solid rgba(255,255,255,.15); border-radius: .65rem; background: rgba(255,255,255,.05); box-shadow: none; color: #f3dfb6; transition: background .2s, color .2s; }
+.yep-gala-header .yep-site-nav-lucky:hover { background: rgba(255,255,255,.15); color: #fffdf7; transform: none; }
+.yep-gala-header .yep-site-nav-lucky svg { width: 1.2rem; height: 1.2rem; }
+@keyframes yep-header-shimmer { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.22); } }
 @media(max-width:640px){.yep-site-nav a{padding:.35rem .45rem;font-size:.58rem}.polaroid-stage{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.polaroid img{height:10rem}}
 .stage-page { position: relative; background-color: #0d0a08; }
 .stage-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.72), rgba(13,10,8,.76)); }

@@ -6,6 +6,7 @@ export type Participant = {
   avatar_url: string | null;
   lucky_number: number | null;
   is_checked_in: boolean;
+  checked_in?: boolean;
   checked_in_at: string | null;
   checkin_photo_url?: string | null;
   gift_received?: boolean;
