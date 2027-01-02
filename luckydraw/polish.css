@@ -150,3 +150,12 @@ main>.control{order:-1!important;display:block!important;height:auto!important;m
 @keyframes prize-shell-spin{to{transform:rotate(360deg)}}
 @media(min-width:1200px){.prize-shell .prize-block-media{width:96px!important;height:96px!important}.prize-shell-body{min-height:140px}}
 @media(max-width:600px){.prize-shell-body{min-height:108px;padding:10px}.prize-shell{min-height:112px}.prize-shell .prize-block-media{width:70px!important;height:70px!important}.prize-shell .prize-block-winners{font-size:11px}.prize-number-ball{width:22px;height:22px;flex-basis:22px}}
+
+/* Larger gala prize blocks: generous height, readable product art and title. */
+.prize-shell{min-height:150px}
+.prize-shell-body{min-height:146px;padding:16px;gap:16px}
+.prize-shell .prize-block-media{width:112px!important;height:112px!important;border-radius:12px}
+.prize-shell .prize-block-body{justify-content:center;gap:8px}
+.prize-shell .prize-block-head strong{font-size:clamp(14px,1.15vw,16px);line-height:1.3;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#fff3c4}
+@media(min-width:640px){.prize-shell{min-height:175px}.prize-shell-body{min-height:171px;padding:16px;gap:16px}.prize-shell .prize-block-media{width:128px!important;height:128px!important}}
+@media(max-width:600px){.prize-shell{min-height:150px}.prize-shell-body{min-height:146px;padding:14px;gap:12px}.prize-shell .prize-block-media{width:104px!important;height:104px!important}}

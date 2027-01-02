@@ -31,7 +31,7 @@ function renderGalaPrizeBlocks(){
     }else media.textContent='✦';
     const content=node('div','prize-block-body');
     const heading=node('div','prize-block-head');
-    heading.append(node('strong','',tier.name));
+    heading.append(node('strong','',tier.display_name||tier.prize_name||tier.prize_name_display||tier.name||'Phần thưởng YEP 2026'));
     const list=node('div','prize-block-winners');
     Array.from({length:Number(tier.count||0)}).forEach((_,index)=>{
       const win=winners[index];
